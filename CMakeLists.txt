@@ -14,12 +14,19 @@ foreach(DIR ${SUBDIRECTORIES})
     endif()
 endforeach()
 
-execute_process(
-    COMMAND python3 "${CMAKE_CURRENT_SOURCE_DIR}/tools/finalizeISO"
-    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-    RESULT_VARIABLE SCRIPT_RESULT
-)
-
-if(NOT SCRIPT_RESULT EQUAL 0)
-    message(FATAL_ERROR "Script execution failed!")
-endif()
+# if(NOT DEFINED KERNEL_OUTPUT)
+#     message(FATAL_ERROR "Kernel output was not exported!")
+# endif()
+#
+# add_custom_target(finalizeISO ALL
+#     COMMAND "${CMAKE_COMMAND}" -E env
+#         "KERNEL_IMG=${KERNEL_OUTPUT}"
+#         bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/finalizeISO"
+#     DEPENDS kernel
+#     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+#     VERBATIM
+# )
+#
+# if(NOT SCRIPT_RESULT EQUAL 0)
+#     message(FATAL_ERROR "Script execution failed!")
+# endif()

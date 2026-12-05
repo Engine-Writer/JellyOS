@@ -82,7 +82,7 @@ bootloaderStart:
     mov eax, [modificationOffset2+4]
     shrd [modificationOffset2], eax, 2     ; shift low 32 bits, pull in top 2 bits from EAX
     shr dword [modificationOffset2+4], 2   ; shift high 32 bits
-    shr word [diskAddressPacket+2], 2      ; shift size 32 bits
+    shr word [diskAddressPacket+2], 2      ; shift size 16* bits
     
     jmp .printDeviceType
 .unknownDevice:
@@ -281,7 +281,7 @@ msgCommonPrefix       db 13, 10, 'DISK ID: 0x', 0
 ; MBR Partition Table Area (64 bytes)
 ; ----------------------------
 
-; times 446 - ($ - $$) db 0  ; RE-ENABLE WHN ON MBR NOT PBR
+; times 446 - ($ - $$) db 0  ; RE-ENABLE WHEN ON MBR NOT PBR
 
 ; Partition table entries (4 * 16 bytes) go here if needed
 ; Each entry format:
@@ -291,6 +291,10 @@ msgCommonPrefix       db 13, 10, 'DISK ID: 0x', 0
 ; 0x05-07 - CHS end
 ; 0x08-0B - Starting LBA
 ; 0x0C-0F - Number of sectors
+
+times 1E0h - ($ - $$) db 0  ; DISABLE WHEN ON MBR NOT PBR
+bootUUID:
+; TODO: PUT UUID HERE
 
 times 510 - ($ - $$) db 0
 dw 0xAA55                      ; MBR boot signature
@@ -777,6 +781,10 @@ bootdone:
     mov ax, 0x0003
     int 0x10
 
+    xor ax, ax
+    mov ds, ax
+    mov es, ax
+
     ; DOC: u8 bootdrive; u8 shln; u8 shrn; u8 logSS; u32 kernelSize; u32 sectorSize
     mov bp, sp   ; no need for any extra shit
     sub sp, 4*8  ; NVars 8 rn
@@ -784,7 +792,7 @@ bootdone:
     mov si, welcomeTitle
     call printSi
 
-    ; Properly load boot information
+    ; Properly load boot information from BIOS savepoint cuz idk
     mov di, modificationOffset1
     mov si, 0x6800
     mov cx, 32
@@ -798,20 +806,35 @@ bootdone:
     mov byte [bp - 3], 0
 
     ; Set up GPT Disk UUID into 0x6000  NOTE: THIS DOESNT WORK ANYMORE CUZ THIS IS PBR NOT MBR
-    mov si, 0x7E38
-    mov di, 0x6000
+    ; mov si, 0x7E38
+    ; mov di, 0x7200
+    ; mov cx, 16/4
+    ; rep movsd
+    
+    ; Set up UUID into 0x7000
+    mov si, bootUUID
+    mov di, 0x7000
     mov cx, 16/4
     rep movsd
     
-    ; Set up BOOT MBR into 0x6200
-    mov si, 0x7C00
-    mov di, 0x6200
-    mov cx, 512/4
-    rep movsd
-    
     ; Set UEFI Table pointer to NULL
-    mov dword [0x6010], 0
-    mov dword [0x6014], 0
+    mov dword [0x7010], 0
+    mov dword [0x7014], 0
+
+    ; Boot String
+    mov dword [0x7018], 0x7400
+    mov dword [0x701C], 0
+
+    ; Boot Address
+    mov dword [0x7020], (SETUP_LOAD_ADDRESS & 0xFFFFFFFF)
+    mov dword [0x7024], (SETUP_LOAD_ADDRESS >> 32)
+
+    mov dword [0x7028], 0   ; BIOS BOOT AND OTHER FLAGS
+    mov byte  [0x702C], dl  ; BOOT DRIVE
+
+    mov si, bootCmdLine
+    mov di, 0x7400
+    call copyStr
 
     ; Device type detection (via DL)
     cmp dl, 0x80
@@ -885,12 +908,12 @@ bootdone:
 
 .handle512:
     ; Load kernel start addr into DAP
-    mov eax, [modificationOffset1]
+    mov eax, [modificationOffset2]
     add eax, [BaseKOFFS]
     pushf  ; carry
     mov [diskReadParams+0x08], eax
 
-    mov eax, [modificationOffset1+4]
+    mov eax, [modificationOffset2 + 4]
     popf  ; carry
     adc eax, [BaseKOFFS + 4]
     mov [diskReadParams+0x0C], eax
@@ -1070,8 +1093,10 @@ process64KiBPlus:
     call printSi
 
     xor dx, dx
-    mov es, dx
     mov ds, dx
+    mov es, dx
+    mov fs, ax
+    mov gs, ax
 
     pushad ; Now we validate CRC32 of boot file
     mov edx, [BaseKCHK]
@@ -1090,27 +1115,14 @@ process64KiBPlus:
     mov esi, Matchs
     call printSi
 
-    xor ax, ax
-    mov ds, ax
-    mov esi, SETUP_LOAD_ADDRESS
-    call printSi
-    jmp haltSystem
-
     popad
     
-    mov ax, SETUP_LOAD_ADDRESS
-    mov si, ax
-    xor ax, ax
-    mov es, ax
-    mov fs, ax
-
-    mov dl, [bp - 1]
-    mov ebx, 0xB8000
+    mov esi, 0x7000  ; our zero-page like struct
 
     push word 0x0000
-    push word SETUP_LOAD_ADDRESS
-    mov eax, 0x9ACE76FA    ; move Magic value into EAX for boot detection
-    retf                   ; far return to 0x0000:F800
+    push word SETUP_LOAD_ADDRESS + 0x40  ; +0x40 cuz DOS HEADER cuz PE/COFF cuz EFI
+    mov eax, 0x2BADA559    ; move Magic value into EAX for boot detection
+    retf                   ; far return to 0x0000:F840
 
     ; fallback halt if return fails
 
@@ -1147,7 +1159,7 @@ ReadopFailed:
     db "FATAL ERROR: READ OPERATION FAILED. PLEASE REBOOT YOUR MACHINE OR RE-EVALUATE SOURCE", 0
 
 Matchs:
-    db 13, 10, "Loading kernel...", 0
+    db 13, 10, "Loading kernel... (more like kernel loaded but whatever)", 0
 
 
 CHCKSM_INVALID:
@@ -1162,6 +1174,9 @@ anotherWelcoming:
 
 welcomeTitle:
     db 13, 10, "Welcome cro!", 0
+
+bootCmdLine:
+    db "IDFK", 0
 
 ; HASH_CRC32
 ; regs: ESI: ptr, ECX: n_bytes
@@ -1260,8 +1275,20 @@ calcLog2:
 
     ret
 
+copyStr:
+    lodsb
+    stosb
+    test al, al
+    jz .done
+    jmp copyStr
+.done:
+    ret
+
+
+
 
 times (SECTOR_COUNT_BYTES - ($ - $$) - 24)/8 dq 0
+times (SECTOR_COUNT_BYTES - ($ - $$) - 24)   db 0
 
 BaseKOFFS dq 0
 BaseKSIZE dq 0

@@ -11,10 +11,22 @@ BTRFS_SIZE=4096
 KERNEL_IMG=/tmp/kernel.bin
 KERNEL_OFFSET=80  # unit is KiB
 
-# FAKE IMAGE. TODO: MAKE REAL IMAGE
+# FIXME: PATH ASSUMPTION MADE...
+KERNEL_IMG=build/src/kernel/kernel.bin
+VBR_BIN=build/src/boot/boot.bin
 
-cp text.txt "$KERNEL_IMG"
-truncate "$KERNEL_IMG" -s $((8192 * 8))
+if [[ ! -f "$KERNEL_IMG" ]]; then
+    echo "Kernel binary \`${KERNEL_IMG}\` doesnt exist lmao build it first cro"
+    exit 1
+fi
+
+if (( $(stat -c%s "$KERNEL_IMG") > $((700 * 1024 * 1024)) )); then
+    echo "Kernel is bigger than 700 MiB! WRITE A BOOTSTRAPPER PLEASE"
+    exit 1
+fi
+
+# FIXME: BIOS REQUIRES KERNEL > 64KiB otherwise bad vars TODO fix
+truncate "$KERNEL_IMG" -s $((8192 * 16))
 
 # Chores:
 cleanup() {

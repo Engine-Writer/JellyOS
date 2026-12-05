@@ -3,6 +3,7 @@
 from pathlib import Path
 import argparse
 import struct
+import random
 import os
 import re
 
@@ -204,16 +205,19 @@ if not isinstance(start_LBA, int):
     raise RuntimeError("Could not find start LBA")
 
 if args.output:
-    n_skip_bytes = 424
+    n_skip_bytes = (424, 0x1E0)
 else:
-    n_skip_bytes = start_LBA * SECTOR_SIZE + 424
+    n_skip_bytes = (start_LBA * SECTOR_SIZE + 424, start_LBA * SECTOR_SIZE + 0x1E0)
 
 with open(ofile, 'r+b') as f:
     f.seek(0, 2)
     file_size = f.tell()
 
-    if file_size < n_skip_bytes + 8:
-        raise RuntimeError(f"Output too small ({file_size} < {n_skip_bytes + 8})")
+    if file_size < n_skip_bytes[1] + 16:
+        raise RuntimeError(f"Output too small ({file_size} < {n_skip_bytes[1] + 16})")
 
-    f.seek(n_skip_bytes)
+    f.seek(n_skip_bytes[0])
     f.write(struct.pack("<Q", start_LBA))
+
+    f.seek(n_skip_bytes[1])
+    f.write(struct.pack("16s", random.getrandbits(128).to_bytes(16, byteorder='little')))
