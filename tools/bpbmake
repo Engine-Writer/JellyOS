@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+
+from pathlib import Path
+import argparse
+import struct
+import os
+import re
+
+MBR_ENTRY_FORMAT = "<BBBBBBBBII"
+GPT_HEADER_FORMAT = "<8sIIIIQQQQ16sQIII"
+GPT_ENTRY_FORMAT = "<16s16sQQQ"
+
+def getGPTEntryInfoOffset(
+    partition_entries_lba:int, partition_entry_size:int,
+    num_partition_entries:int, num:int
+):
+    if num < 1 or num > num_partition_entries:
+        raise RuntimeError(f"Entry `{num}` isn't valid (must be in range 1 to {num_partition_entries})")
+
+    file_offs = partition_entries_lba * SECTOR_SIZE
+    file_offs += partition_entry_size * (num-1)
+
+    return file_offs
+
+def parse_lba(value):
+    try:
+        return int(value, 0)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"invalid LBA value: {value}"
+        )
+
+def parse_entry(value):
+    if not re.fullmatch(r"(gpt|mbr|msdos)[0-9]+", value, flags=re.IGNORECASE):
+        raise argparse.ArgumentTypeError(
+            "entry must match gpt<number>, mbr<number>, or msdos<number>"
+        )
+    return value
+
+parser = argparse.ArgumentParser(
+    prog="bpbmake",
+    description="Patch bootloader modification offsets"
+)
+
+parser.add_argument(
+    "drive",
+    nargs="?",
+    help="Physical drive path"
+)
+
+parser.add_argument(
+    "--entry",
+    type=parse_entry,
+    help="Partition entry (e.g. gpt2, mbr1, msdos3)"
+)
+
+parser.add_argument(
+    "--fs-start",
+    type=parse_lba,
+    help="Filesystem starting LBA"
+)
+
+parser.add_argument(
+    "--sector-size",
+    type=int,
+    help="Sector size in bytes"
+)
+
+parser.add_argument(
+    "--img-offset",
+    type=parse_lba,
+    help="Image/code offset LBA"
+)
+
+parser.add_argument("-o", "--output", help="Output file")
+parser.add_argument("-v", "--verbose", action="store_true")
+
+args = parser.parse_args()
+
+SECTOR_SIZE = args.sector_size if args.sector_size else 512
+
+# Validate argument combinations
+if args.drive:
+    if not args.entry:
+        parser.error("DRIVE requires --entry")
+
+    if args.fs_start is not None or args.img_offset is not None:
+        parser.error(
+            "--fs-start and --img-offset cannot be used with DRIVE"
+        )
+
+else:
+    if args.entry:
+        parser.error("--entry requires DRIVE")
+
+    if args.fs_start is None or args.img_offset is None:
+        parser.error(
+            "Without DRIVE, both --fs-start and --img-offset are required"
+        )
+
+    if args.output is None:
+        parser.error(
+            "Without DRIVE, output must be specified"
+        )
+
+start_LBA = args.fs_start
+img_offs  = args.img_offset
+end_LBA   = start_LBA + img_offs if isinstance(start_LBA, int) and isinstance(img_offs, int) else None
+
+if args.drive and not (isinstance(start_LBA, int) or isinstance(img_offs, int)):
+    if not isinstance(args.entry, str):
+        raise RuntimeError("Bruh are you serious rn")
+
+    pe_data = re.fullmatch(r"(gpt|mbr|msdos)([0-9]+)", args.entry, flags=re.IGNORECASE)
+    if not pe_data:
+        raise RuntimeError("Bruh ur entry aint valid cro. must match regex `(gpt|mbr|msdos)([0-9]+)`")
+
+    ident, num = pe_data.groups()
+    num = int(num)
+
+    if not Path(args.drive).exists():
+        raise RuntimeError(f"Drive doesnt exist `{args.drive}`")
+
+    if ident.lower() in ("msdos", "mbr") and num >= 1 and num <= 4:
+        with open(args.drive, "rb") as f:
+            f.seek(446 + 16 * (num - 1))
+            entry = f.read(16)
+            if len(entry) != 16:
+                raise RuntimeError(
+                    "\"Drive\" isnt even large enough to house an MBR LOL ",
+                    f"({len(entry)} != 16)"
+                )
+
+        (
+          boot, start_head, start_sector, start_cylinder, partition_type,
+          end_head, end_sector, end_cylinder, start_lba, sector_count
+        ) = struct.unpack(MBR_ENTRY_FORMAT, entry)
+
+        start_LBA = start_lba  # yes we are very deadass right here
+
+    elif ident.lower() in ("msdos", "mbr"):
+        raise RuntimeError(f"Entry `{num}` isn't valid (must be in range 1 to 4)")
+
+    elif ident.lower() == "gpt":
+        with open(args.drive, "rb") as f:
+            f.seek(SECTOR_SIZE)
+            header_data = f.read(92)
+            if len(header_data) != 92:
+                raise RuntimeError(
+                    "\"Drive\" isnt even large enough to house a GPT ***HEADER*** ",
+                    f"let alone entries XD im crine ({len(header_data)} != 92)"
+                )
+
+        (
+          signature, revision, header_size, header_crc32, reserved,
+          current_lba, backup_lba, first_usable_lba, last_usable_lba,
+          disk_guid, partition_entries_lba, num_partition_entries,
+          partition_entry_size, partition_array_crc32
+        ) = struct.unpack(GPT_HEADER_FORMAT, header_data)
+
+        if signature != b"EFI PART":
+            raise RuntimeError("Invalid GPT signature")
+
+        if revision != 0x00010000:
+            raise RuntimeError(f"Unsupported GPT revision: 0x{revision:08X}")
+
+        if partition_entry_size < 128 or partition_entry_size % 8 != 0:
+            raise RuntimeError("Invalid GPT partition entry size")
+
+        print("Partition entries LBA:", partition_entries_lba)
+        print("Number of entries:", num_partition_entries)
+        print("Entry size:", partition_entry_size)
+
+        entry_address = getGPTEntryInfoOffset(
+            partition_entries_lba, partition_entry_size,
+            num_partition_entries, num
+        )
+
+        with open(args.drive, "rb") as f:
+            f.seek(entry_address)
+            header_data = f.read(partition_entry_size)
+            if len(header_data) != partition_entry_size:
+                raise RuntimeError(
+                    "\"Drive\" isnt even large enough to house the entry ",
+                    f"({len(header_data)} != {partition_entry_size})"
+                )
+
+        # FINALLY ITS TIME
+        # wellll actuallyyyy
+
+        our_GPT_ENTRY_FORMAT = f"{GPT_ENTRY_FORMAT}{partition_entry_size - 56}s"
+        (
+          type_guid, unique_guid, start_lba, end_lba, attributes, name
+        ) = struct.unpack(our_GPT_ENTRY_FORMAT, header_data)
+
+        start_LBA = start_lba  # yes we are very deadass right here
+    else:
+        raise RuntimeError(f"Unknown type {ident.lower()}")
+
+ofile = args.output if args.output else args.drive
+if not ofile:
+    raise RuntimeError("No output device given")
+if not isinstance(start_LBA, int):
+    raise RuntimeError("Could not find start LBA")
+
+if args.output:
+    n_skip_bytes = 424
+else:
+    n_skip_bytes = start_LBA * SECTOR_SIZE + 424
+
+with open(ofile, 'r+b') as f:
+    f.seek(0, 2)
+    file_size = f.tell()
+
+    if file_size < n_skip_bytes + 8:
+        raise RuntimeError(f"Output too small ({file_size} < {n_skip_bytes + 8})")
+
+    f.seek(n_skip_bytes)
+    f.write(struct.pack("<Q", start_LBA))

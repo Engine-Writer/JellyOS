@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+
+from pathlib import Path
+import argparse
+import struct
+import zlib
+import os
+
+SECTOR_SIZE = 512
+STDOFFS = 4096
+CHUNK_SIZE = 64 * 1024
+
+parser = argparse.ArgumentParser(
+    prog="kernel-etch",
+    description="Etch kernel onto bootloader"
+)
+
+parser.add_argument(
+    "drive",
+    help="Physical drive path"
+)
+
+parser.add_argument(
+    "kernel_image",
+    help="The kernel we want to etch"
+)
+
+parser.add_argument(
+    "--boot-data-offset",
+    type=int,
+    help="Offset from the start of the drive where we etch our kernel boot data in bytes. default is 4096"
+)
+
+parser.add_argument(
+    "--kernel-offset",
+    type=int,
+    help="Kernel image position offset from partition start in sectors. default is 72 sectors"
+)
+
+args = parser.parse_args()
+
+image_offset = args.kernel_offset if args.kernel_offset is not None else 72
+file_offset  = args.boot_data_offset if args.boot_data_offset is not None else STDOFFS
+crc = 0
+
+with open(args.kernel_image, 'rb') as f:
+    for chunk in iter(lambda: f.read(CHUNK_SIZE), b""):
+        crc = zlib.crc32(chunk, crc)
+
+    f.seek(0, 2)
+    image_size = f.tell()
+
+with open(args.drive, 'r+b') as f:
+    f.seek(file_offset - 24)
+    f.write(struct.pack("<Q", image_offset))
+    f.write(struct.pack("<Q", image_size))
+    f.write(struct.pack("<I", crc))
+    
+    f.seek(SECTOR_SIZE * image_offset)
+    with open(args.kernel_image, 'rb') as k:
+        for chunk in iter(lambda: k.read(CHUNK_SIZE), b""):
+            f.write(chunk)
