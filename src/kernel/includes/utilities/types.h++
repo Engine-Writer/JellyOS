@@ -118,7 +118,6 @@ using i8 = int8_t;
 using i16 = int16_t;
 using i32 = int32_t;
 using i64 = int64_t;
->>>>>>> a3a781d (chore: fixed up types and headers to be accurate and not use stdlib)
 
 typedef signed int int32_t;
 typedef unsigned int uint32_t;
