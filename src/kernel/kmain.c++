@@ -12,9 +12,24 @@
 
 #include <boot.h++>
 #include <utilities/types.h++>
+#include <kstl/runtime.hpp>
 
 extern "C" void kmain(void *myPtr)
 {
-    *(char *)0xb8000 = 'Q';
+    if (!kstd::init({
+        .allocator_info = {
+            // TODO: Memory allocator
+            .alloc = [](size_t) -> void* {
+                return nullptr;
+            },
+            .free = [](void *) -> void {}
+        },
+        // TODO: Panic Function
+        .panic = []() {}
+    })) {
+        // TODO: Panic!
+    }
+
+    *(char *)0xB8000 = 'Q';
     return;
 }

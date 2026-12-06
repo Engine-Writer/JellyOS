@@ -22,8 +22,10 @@ file(GLOB KERNEL_CXX CONFIGURE_DEPENDS
 )
 
 set(KERNEL_OBJECTS)
-set(KERNEL_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/includes")
-
+set(KERNEL_INCLUDE_DIR 
+    ${CMAKE_CURRENT_SOURCE_DIR}/includes
+    ${lib_kstl_SOURCE_DIR}/include
+)
 # ----------------------------
 # clangd compilation database target
 # ----------------------------
@@ -62,6 +64,8 @@ target_compile_options(kernel_clangd PRIVATE
     ${KERNEL_CLANGD_COMPILE_FLAGS}
 )
 
+add_dependencies(kernel_clangd kstl)
+
 # ----------------------------
 # NASM assembly
 # ----------------------------
@@ -96,7 +100,8 @@ foreach(SOURCE IN LISTS KERNEL_C)
         OUTPUT "${OBJECT}"
         COMMAND "${CMAKE_C_COMPILER}"
             ${KERNEL_CLANGD_COMPILE_FLAGS}
-            -I "${KERNEL_INCLUDE_DIR}"
+            -I "${CMAKE_CURRENT_SOURCE_DIR}/includes"
+            -I "${lib_kstl_SOURCE_DIR}/include"
             -c "${SOURCE}" -o "${OBJECT}"
         DEPENDS "${SOURCE}"
         VERBATIM
@@ -117,7 +122,8 @@ foreach(SOURCE IN LISTS KERNEL_CXX)
         OUTPUT "${OBJECT}"
         COMMAND "${CMAKE_CXX_COMPILER}"
             ${KERNEL_CLANGD_COMPILE_FLAGS}
-            -I "${KERNEL_INCLUDE_DIR}"
+            -I "${CMAKE_CURRENT_SOURCE_DIR}/includes"
+            -I "${lib_kstl_SOURCE_DIR}/include"
             -c "${SOURCE}" -o "${OBJECT}"
         DEPENDS "${SOURCE}"
         VERBATIM
@@ -140,6 +146,7 @@ add_custom_command(
         -T "${CMAKE_CURRENT_SOURCE_DIR}/linker.ld"
         -o "${KERNEL_ELF}"
         ${KERNEL_OBJECTS}
+        ${CMAKE_SOURCE_DIR}/bin/libkstl.a
     DEPENDS
         ${KERNEL_OBJECTS}
         "${CMAKE_CURRENT_SOURCE_DIR}/linker.ld"
