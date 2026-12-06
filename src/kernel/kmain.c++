@@ -12,9 +12,12 @@
 
 #include <boot.h++>
 #include <utilities/types.h++>
+#include <terminal.h++>
 
 extern "C" void kmain(void *myPtr)
 {
     *(char *)0xb8000 = 'Q';
+    terminal_initialize();
+    terminal_writestring("hey its me its verity ask me anything");
     return;
 }
