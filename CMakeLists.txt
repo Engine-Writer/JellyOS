@@ -20,6 +20,8 @@ foreach(DIR ${SUBDIRECTORIES})
     endif()
 endforeach()
 
+target_include_directories(OSBuild PRIVATE "header")
+
 # if(NOT DEFINED KERNEL_OUTPUT)
 #     message(FATAL_ERROR "Kernel output was not exported!")
 # endif()
