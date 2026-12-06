@@ -1,12 +1,124 @@
 #pragma once
 
-// C-Compatible Header File
 // Fixed-width integer types
-typedef signed char int8_t;
-typedef unsigned char uint8_t;
+#ifdef __cplusplus
+using int8_t = __INT8_TYPE__;
+using uint8_t = __UINT8_TYPE__;
 
-typedef signed short int16_t;
-typedef unsigned short uint16_t;
+using int16_t = __INT16_TYPE__;
+using uint16_t = __UINT16_TYPE__;
+
+using int32_t = __INT32_TYPE__;
+using uint32_t = __UINT32_TYPE__;
+
+using int64_t = __INT64_TYPE__;
+using uint64_t = __UINT64_TYPE__;
+
+using size_t = __SIZE_TYPE__;
+
+using intptr_t = __INTPTR_TYPE__;
+using uintptr_t = __UINTPTR_TYPE__;
+#else
+
+// eww ugly syntax
+typedef __INT8_TYPE__ int8_t;
+typedef __UINT8_TYPE__ uint8_t;
+
+typedef __INT16_TYPE__ int16_t;
+typedef __UINT16_TYPE__ uint16_t;
+
+typedef __INT32_TYPE__ int32_t;
+typedef __UINT32_TYPE__ uint32_t;
+
+typedef __INT64_TYPE__ int64_t;
+typedef __UINT64_TYPE__ uint64_t;
+
+typedef __SIZE_TYPE__ size_t;
+
+typedef __INTPTR_TYPE__ intptr_t;
+typedef __UINTPTR_TYPE__ uintptr_t;
+#endif
+
+// Limits
+#ifndef INT16_MIN
+#define INT16_MIN (-32768)
+#endif
+#ifndef INT16_MAX
+#define INT16_MAX 32767
+#endif
+#ifndef UINT16_MAX
+#define UINT16_MAX 65535
+#endif
+
+#ifndef INT32_MIN
+#define INT32_MIN (-2147483647 - 1)
+#endif
+#ifndef INT32_MAX
+#define INT32_MAX 2147483647
+#endif
+#ifndef UINT32_MAX
+#define UINT32_MAX 4294967295U
+#endif
+
+#ifndef INT64_MIN
+#define INT64_MIN (-9223372036854775807LL - 1)
+#endif
+#ifndef INT64_MAX
+#define INT64_MAX 9223372036854775807LL
+#endif
+#ifndef UINT64_MAX
+#define UINT64_MAX 18446744073709551615ULL
+#endif
+
+#ifndef SIZE_MAX
+#define SIZE_MAX __SIZE_MAX__
+#endif
+
+#ifndef CHAR_BIT
+#define CHAR_BIT __CHAR_BIT__
+#endif
+
+// nest level 0
+#ifdef __cplusplus
+#define kStaticAssert(condition) static_assert(condition)
+
+#else
+
+// nest level 1
+#ifdef __STDC_VERSION__
+
+// nest level 2
+#if __STDC_VERSION__ >= 202311L
+#define kStaticAssert(condition) static_assert(condition)
+#elif __STDC_VERSION__ >= 201112L
+#define kStaticAssert(condition) _Static_assert(condition)
+#else
+#define kStaticAssert(condition)
+#endif
+
+#else // NO __STDC_VERSION__
+#define kStaticAssert(condition)
+#endif
+
+#endif
+
+#if defined(__x86_64__) || defined(__aarch64__)
+kStaticAssert(sizeof(size_t) == sizeof(uint64_t));
+#elif defined(__i386__) || defined(__arm__)
+kStaticAssert(sizeof(size_t) == sizeof(uint32_t));
+#endif
+
+kStaticAssert(CHAR_BIT == 8); // fun fact: char isnt technically explicitly defined as 8 bits
+                              // so if an architecture is caught with another definition...
+                              // idrk what to say to the devs of that one
+#undef kStaticAssert
+
+#ifdef __cplusplus
+using i8 = int8_t;
+using i16 = int16_t;
+using i32 = int32_t;
+using i64 = int64_t;
+>>>>>>> a3a781d (chore: fixed up types and headers to be accurate and not use stdlib)
 
 typedef signed int int32_t;
 typedef unsigned int uint32_t;
@@ -88,67 +200,16 @@ using u8 = uint8_t;
 using u16 = uint16_t;
 using u32 = uint32_t;
 using u64 = uint64_t;
+#else
 
-// uhh idk where to put this lmao
-#define CONCAT_IMPL(x, y) x##y
-#define CONCAT(x, y) CONCAT_IMPL(x, y)
+// eww ugly syntax
+typedef int8_t i8;
+typedef int16_t i16;
+typedef int32_t i32;
+typedef int64_t i64;
 
-#define __MIN_IMPL(_x, _y, _xn, _yn)                                                                                   \
-    __extension__({                                                                                                    \
-        __typeof__(_x) _xn = (_x);                                                                                     \
-        __typeof__(_y) _yn = (_y);                                                                                     \
-        (_xn < _yn ? _xn : _yn);                                                                                       \
-    })
-#define MIN(_x, _y) __MIN_IMPL(_x, _y, CONCAT(__x, __COUNTER__), CONCAT(__y, __COUNTER__))
-
-#define __MAX_IMPL(_x, _y, _xn, _yn)                                                                                   \
-    __extension__({                                                                                                    \
-        __typeof__(_x) _xn = (_x);                                                                                     \
-        __typeof__(_y) _yn = (_y);                                                                                     \
-        (_xn > _yn ? _xn : _yn);                                                                                       \
-    })
-#define MAX(_x, _y) __MAX_IMPL(_x, _y, CONCAT(__x, __COUNTER__), CONCAT(__y, __COUNTER__))
-
-#define CLAMP(_x, _mi, _ma) (MAX(_mi, MIN(_x, _ma)))
-
-// returns the highest set bit of x
-// i.e. if x == 0xF, HIBIT(x) == 3 (4th index)
-// WARNING: currently only works for up to 32-bit types
-#define HIBIT(_x) (31 - __builtin_clz((_x)))
-
-// returns the lowest set bit of x
-#define LOBIT(_x)                                                                                                      \
-    __extension__({                                                                                                    \
-        __typeof__(_x) __x = (_x);                                                                                     \
-        HIBIT(__x & -__x);                                                                                             \
-    })
-
-// returns _v with _n-th bit = _x
-#define BIT_SET(_v, _n, _x)                                                                                            \
-    __extension__({                                                                                                    \
-        __typeof__(_v) __v = (_v);                                                                                     \
-        (__v ^ ((-(_x) ^ __v) & (1 << (_n))));                                                                         \
-    })
-
-#define PACKED __attribute__((packed))
-
-#define _STR(x) #x
-#define STR(x) _STR(x)
-
-#ifndef volasm
-#define volasm asm volatile
+typedef uint8_t u8;
+typedef uint16_t u16;
+typedef uint32_t u32;
+typedef uint64_t u64;
 #endif
-
-#define CLI() volasm("cli")
-#define STI() volasm("sti")
-#define HALT() volasm("hlt")
-#define INTERRUPT(n) volasm("int %0" : : "N"(n))
-
-#define FLAG_SET(x, flag) x |= (flag)
-#define FLAG_UNSET(x, flag) x &= ~(flag)
-
-#define ALIGN_UP(addr, align) (((addr) + (align) - 1) & ~((align) - 1))
-#define ALIGN_DOWN(addr, align) ((addr) & ~((align) - 1))
-
-#define unlikely(x) __builtin_expect(!!(x), 0)
-#define likely(x) __builtin_expect(!!(x), 1)
