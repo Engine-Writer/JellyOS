@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.00)
+cmake_minimum_required(VERSION 3.20)
 project(boot16 LANGUAGES NONE)
 
 find_program(NASM nasm REQUIRED)
