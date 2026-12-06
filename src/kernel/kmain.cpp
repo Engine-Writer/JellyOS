@@ -10,8 +10,8 @@
 
 */
 
-#include <boot.h++>
-#include <utilities/types.h++>
+#include <boot.hpp>
+#include <utilities/types.hpp>
 
 extern "C" void kmain(void *myPtr)
 {
