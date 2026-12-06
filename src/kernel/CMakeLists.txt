@@ -1,6 +1,6 @@
 find_program(NASM_EXECUTABLE nasm REQUIRED)
-find_program(LD_EXECUTABLE ld REQUIRED)
-find_program(OBJCOPY_EXECUTABLE objcopy REQUIRED)
+find_program(LD_EXECUTABLE NAMES ld.lld ld REQUIRED)
+find_program(OBJCOPY_EXECUTABLE NAMES objcopy llvm-objcopy REQUIRED)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -37,13 +37,16 @@ target_include_directories(kernel_clangd PRIVATE
     "${KERNEL_INCLUDE_DIR}"
 )
 
-target_compile_options(kernel_clangd PRIVATE
-    -m32
-    -march=i386
+set(KERNEL_CLANGD_COMPILE_FLAGS
     -ffreestanding
+    -fno-rtti
+    -fno-exceptions
+    -nostdlib
+    -nodefaultlibs
+    -mno-red-zone
+    -fno-stack-protector
     -fno-pic
     -fno-pie
-    -fno-stack-protector
     -fno-builtin
     -fno-asynchronous-unwind-tables
     -fno-unwind-tables
@@ -52,8 +55,11 @@ target_compile_options(kernel_clangd PRIVATE
     -Wall
     -Wextra
     -Wpedantic
-    $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>
-    $<$<COMPILE_LANGUAGE:CXX>:-fno-rtti>
+    --target=i386-elf
+)
+
+target_compile_options(kernel_clangd PRIVATE
+    ${KERNEL_CLANGD_COMPILE_FLAGS}
 )
 
 # ----------------------------
@@ -89,15 +95,7 @@ foreach(SOURCE IN LISTS KERNEL_C)
     add_custom_command(
         OUTPUT "${OBJECT}"
         COMMAND "${CMAKE_C_COMPILER}"
-            -m32 -march=i386
-            -ffreestanding
-            -fno-pic -fno-pie
-            -fno-stack-protector
-            -fno-builtin
-            -fno-asynchronous-unwind-tables
-            -fno-unwind-tables
-            -mno-sse -mno-mmx
-            -Wall -Wextra -Wpedantic
+            ${KERNEL_CLANGD_COMPILE_FLAGS}
             -I "${KERNEL_INCLUDE_DIR}"
             -c "${SOURCE}" -o "${OBJECT}"
         DEPENDS "${SOURCE}"
@@ -118,16 +116,7 @@ foreach(SOURCE IN LISTS KERNEL_CXX)
     add_custom_command(
         OUTPUT "${OBJECT}"
         COMMAND "${CMAKE_CXX_COMPILER}"
-            -m32 -march=i386
-            -ffreestanding
-            -fno-pic -fno-pie
-            -fno-stack-protector
-            -fno-builtin
-            -fno-asynchronous-unwind-tables
-            -fno-unwind-tables
-            -fno-exceptions -fno-rtti
-            -mno-sse -mno-mmx
-            -Wall -Wextra -Wpedantic
+            ${KERNEL_CLANGD_COMPILE_FLAGS}
             -I "${KERNEL_INCLUDE_DIR}"
             -c "${SOURCE}" -o "${OBJECT}"
         DEPENDS "${SOURCE}"
