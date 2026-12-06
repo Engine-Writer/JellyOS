@@ -5,7 +5,10 @@
 
 inline namespace Jelly::Kernel::System
 {
-    int Initialize(EFITable* args);
+    int Initialize(EFITable* args)
+    {
+        *static_cast<char*>(0xB8000);
+    }
 }
 
 #endif
