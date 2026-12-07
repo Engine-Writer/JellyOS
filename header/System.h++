@@ -3,11 +3,11 @@
 
 #include "EFI.h++"
 
-inline namespace Jelly::Kernel::System
+namespace Jelly::Kernel::System
 {
     int Initialize(EFITable* args)
     {
-        *static_cast<char*>(0xB8000);
+        *reinterpret_cast<char*>(0xB8000);
     }
 }
 
