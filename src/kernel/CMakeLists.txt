@@ -1,3 +1,5 @@
+cmake_minimum_required(VERSION 4.0)
+
 find_program(NASM_EXECUTABLE nasm REQUIRED)
 find_program(LD_EXECUTABLE NAMES ld.lld ld REQUIRED)
 find_program(OBJCOPY_EXECUTABLE NAMES objcopy llvm-objcopy REQUIRED)
@@ -18,7 +20,7 @@ file(GLOB KERNEL_C CONFIGURE_DEPENDS
 )
 
 file(GLOB KERNEL_CXX CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.c++"
 )
 
 set(KERNEL_OBJECTS)
