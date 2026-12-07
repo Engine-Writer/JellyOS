@@ -10,7 +10,7 @@ namespace Jelly::Kernel::System
     {
         VGA* buffer{ new VGA };
         *buffer = 'Q';
-	return 0;
+        return 0;
     }
 }
 
