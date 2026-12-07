@@ -2,12 +2,15 @@
 #define SYSTEM_JELLY_HPP
 
 #include "EFI.h++"
+#include "VGA.h++"
 
 namespace Jelly::Kernel::System
 {
-    int Initialize(EFITable* args)
+    int Initialize([[maybe_unused]] EFITable* args)
     {
-        *reinterpret_cast<char*>(0xB8000);
+        VGA* buffer{ new VGA };
+        *buffer = 'Q';
+	return 0;
     }
 }
 
