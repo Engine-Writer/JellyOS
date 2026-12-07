@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.0)
+cmake_minimum_required(VERSION 3.0)
 
 find_program(NASM_EXECUTABLE nasm REQUIRED)
 find_program(LD_EXECUTABLE NAMES ld.lld ld REQUIRED)
@@ -24,7 +24,7 @@ file(GLOB KERNEL_CXX CONFIGURE_DEPENDS
 )
 
 set(KERNEL_OBJECTS)
-set(KERNEL_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/includes")
+set(KERNEL_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../header")
 
 # ----------------------------
 # clangd compilation database target
