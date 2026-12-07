@@ -5,7 +5,7 @@ using VGA = unsigned char;
 
 void* operator new(unsigned)
 {
-    return reinterpret_cast<char*>(0xB8000); // temp memory, so don't ask.
+    return reinterpret_cast<VGA*>(0xB8000); // temp memory, so don't ask.
 }
 
 #endif
