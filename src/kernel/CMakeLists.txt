@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 4.0)
 
 find_program(NASM_EXECUTABLE nasm REQUIRED)
 find_program(LD_EXECUTABLE NAMES ld.lld ld REQUIRED)
