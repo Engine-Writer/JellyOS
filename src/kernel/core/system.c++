@@ -2,6 +2,7 @@
 #include <core/system.h++>
 #include <drivers/terminal.h++>
 #include <kstl/runtime.hpp>
+#include <kstl/utility.hpp>
 #include <utilities/types.h++>
 
 int Jelly::Kernel::System::initialize([[maybe_unused]] ZeroPage32 *args)
