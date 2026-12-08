@@ -47,9 +47,9 @@ constexpr VGAColor FG_FATAL = VGAColor::RED;        // Critical errors (darker r
 constexpr VGAColor FG_HINT = VGAColor::LIGHT_BLUE;  // Tips or hints
 constexpr VGAColor FG_PROMPT = VGAColor::WHITE;     // User prompts or input text
 
-extern u8 VGA_WIDTH;
-extern u8 VGA_HEIGHT;
-extern volatile u16 *VGA_MEMORY;
+extern u8 SCREEN_WIDTH;
+extern u8 SCREEN_HEIGHT;
+extern volatile u16 *BASE_VGA_MEMORY;
 
 // Function prototypes for terminal handling
 // Inlines
@@ -64,21 +64,21 @@ static inline VGAEntry make_vga_entry(char c, VGAColorEntry color)
 }
 
 // C++ stuff
-void initialize();
+void Initialize();
 void setcolor(VGAColorEntry color);
 void putentryat(char c, VGAColorEntry color, size_t x, size_t y);
 void scroll();
 void putchar(char c);
 void write(const char *data, size_t size);
-void writestring(const char *data);
+void puts(const char *data);
 void clear(VGAColorEntry color);
 // TODO: printf and maybe println idk
 
 void set_cursor_position(CursorPosition position);
 CursorPosition get_cursor_position();
 
-extern size_t terminalRow;
-extern size_t terminalColumn;
-extern VGAColorEntry terminalColor;
-extern volatile u16 *terminalBuffer;
+extern size_t cursorRow;
+extern size_t cursorColumn;
+extern VGAColorEntry currentColor;
+extern volatile u16 *screenBuffer;
 } // namespace Terminal
