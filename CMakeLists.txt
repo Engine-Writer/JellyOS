@@ -8,6 +8,37 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+include(FetchContent)
+# Dependencies
+set(KSTL_FREESTANDING ON)
+FetchContent_Declare(
+    LIB_kSTL
+    GIT_REPOSITORY https://github.com/xNoerPlaysCodes/kSTL.git
+    GIT_TAG main
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(LIB_kSTL)
+target_compile_options(kstl PRIVATE
+    -ffreestanding
+    -fno-rtti
+    -fno-exceptions
+    -nostdlib
+    -nodefaultlibs
+    -mno-red-zone
+    -fno-stack-protector
+    -fno-pic
+    -fno-pie
+    -fno-builtin
+    -fno-asynchronous-unwind-tables
+    -fno-unwind-tables
+    -mno-sse
+    -mno-mmx
+    -Wall
+    -Wextra
+    -Wpedantic
+    --target=i386-elf
+)
+
 file(GLOB SUBDIRECTORIES
     CONFIGURE_DEPENDS
     LIST_DIRECTORIES TRUE

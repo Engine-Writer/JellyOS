@@ -5,9 +5,11 @@ cmake_minimum_required(VERSION 3.20)
 # ----------------------------
 
 find_program(NASM_EXECUTABLE nasm REQUIRED)
-find_program(LD_EXECUTABLE NAMES ld.lld ld REQUIRED)
-find_program(OBJCOPY_EXECUTABLE NAMES objcopy llvm-objcopy REQUIRED)
-# mine
+find_program(OBJCOPY_EXECUTABLE
+    NAMES llvm-objcopy objcopy
+    REQUIRED
+)
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_C_STANDARD 23)
@@ -18,32 +20,15 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS ON)
 
-find_program(OBJCOPY_EXECUTABLE
-    NAMES llvm-objcopy objcopy
-    REQUIRED
-)
-
 # ----------------------------
-# kSTL dependency  (@noerlol why didnt you add this last time…)
+# kSTL dependency
 # ----------------------------
 
-set(KSTL_FREESTANDING ON CACHE BOOL "" FORCE)
-set(KSTL_FREESTANDING_X86 ON CACHE BOOL "" FORCE)
-set(KSTL_TESTS OFF CACHE BOOL "" FORCE)
-include(FetchContent)
+# lib_kstl is fetched by the parent project.
+# Reuse its existing targets and source directory.
 
-FetchContent_Declare(
-    kstl
-    GIT_REPOSITORY https://github.com/xNoerPlaysCodes/kSTL.git
-    GIT_TAG main
-    GIT_SHALLOW TRUE
-)
-
-FetchContent_MakeAvailable(kstl)
-
-# why tf would you need this in an OS
-if(TARGET kstl_crt)
-    set_target_properties(kstl_crt PROPERTIES EXCLUDE_FROM_ALL TRUE)
+if(NOT TARGET kstl)
+    message(FATAL_ERROR "kSTL target was not created by the parent project")
 endif()
 
 # ----------------------------
@@ -65,11 +50,15 @@ file(GLOB_RECURSE KERNEL_CXX CONFIGURE_DEPENDS
 
 set(KERNEL_OBJECTS)
 
+set(KERNEL_INCLUDE_DIRS
+    "${CMAKE_CURRENT_SOURCE_DIR}/includes"
+    "${lib_kstl_SOURCE_DIR}/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../header"
+)
+
 # ----------------------------
 # NASM assembly
 # ----------------------------
-
-# NOTE: ASM-NASM, CMAKE_ASM_NASM_COMPILER, etc, dont work well with this project…
 
 foreach(SOURCE IN LISTS KERNEL_ASM)
     get_filename_component(NAME "${SOURCE}" NAME_WE)
@@ -106,9 +95,7 @@ set_target_properties(kernel_elf PROPERTIES
 )
 
 target_include_directories(kernel_elf PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/includes"
-    "${kstl_SOURCE_DIR}/include"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../../header"
+    ${KERNEL_INCLUDE_DIRS}
 )
 
 # ----------------------------
@@ -118,7 +105,8 @@ target_include_directories(kernel_elf PRIVATE
 target_compile_options(kernel_elf PRIVATE
     $<$<COMPILE_LANGUAGE:C,CXX>:
         --target=i386-elf
-        -m32 -march=i386
+        -m32
+        -march=i386
         -ffreestanding
         -fno-builtin
         -fno-stack-protector
@@ -131,7 +119,8 @@ target_compile_options(kernel_elf PRIVATE
     >
 
     $<$<COMPILE_LANGUAGE:CXX>:
-        -fno-exceptions -fno-rtti
+        -fno-exceptions
+        -fno-rtti
         -fno-threadsafe-statics
         -fno-use-cxa-atexit
         -nostdinc++
@@ -164,8 +153,10 @@ target_link_libraries(kernel_elf PRIVATE kstl)
 
 target_link_options(kernel_elf PRIVATE
     --target=i386-unknown-none-elf
-    -m32 -fuse-ld=lld
-    -nostdlib -static
+    -m32
+    -fuse-ld=lld
+    -nostdlib
+    -static
     -nodefaultlibs
     "LINKER:-m,elf_i386"
     "LINKER:--build-id=none"
@@ -186,12 +177,10 @@ set(KERNEL_BIN
 
 add_custom_command(
     OUTPUT "${KERNEL_BIN}"
-
     COMMAND "${OBJCOPY_EXECUTABLE}"
         -O binary
         "$<TARGET_FILE:kernel_elf>"
         "${KERNEL_BIN}"
-
     DEPENDS kernel_elf
     VERBATIM
 )
