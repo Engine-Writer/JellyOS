@@ -4,7 +4,7 @@
 char *itoa(i32 value, char *str, u32 base)
 {
     int i = 0;
-    int isNegative = 0;
+    int is_negative = 0;
 
     if (value == 0)
     {
@@ -15,7 +15,7 @@ char *itoa(i32 value, char *str, u32 base)
 
     if (value < 0 && base == 10)
     {
-        isNegative = 1;
+        is_negative = 1;
         value = -value;
     }
 
@@ -26,7 +26,7 @@ char *itoa(i32 value, char *str, u32 base)
         value = value / base;
     }
 
-    if (isNegative)
+    if (is_negative)
     {
         str[i++] = '-';
     }
