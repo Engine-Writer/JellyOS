@@ -73,28 +73,35 @@ void Terminal::scroll()
 
 void Terminal::putchar(char c)
 {
-    if (c == '\n')
+    switch (c)
     {
+    case '\n':
         cursorColumn = 0;
         if (++cursorRow == SCREEN_HEIGHT)
         {
             cursorRow--;
             Terminal::scroll();
         }
-        return;
-    }
+        break;
 
-    Terminal::putentryat(c, currentColor, cursorColumn, cursorRow);
-
-    if (++cursorColumn == SCREEN_WIDTH)
-    {
+    case '\r':
         cursorColumn = 0;
-        if (++cursorRow == SCREEN_HEIGHT)
+        break;
+
+    default:
+        Terminal::putentryat(c, currentColor, cursorColumn, cursorRow);
+
+        if (++cursorColumn == SCREEN_WIDTH)
         {
-            cursorRow--;
-            Terminal::scroll();
+            cursorColumn = 0;
+            if (++cursorRow == SCREEN_HEIGHT)
+            {
+                cursorRow--;
+                Terminal::scroll();
+            }
         }
     }
+    set_cursor_position({.x = static_cast<u8>(cursorColumn), .y = static_cast<u8>(cursorRow)});
 }
 
 void Terminal::write(const char *data, size_t size)
