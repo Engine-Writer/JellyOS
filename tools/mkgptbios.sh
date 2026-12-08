@@ -25,9 +25,6 @@ if (( $(stat -c%s "$KERNEL_IMG") > $((700 * 1024 * 1024)) )); then
     exit 1
 fi
 
-# FIXME: BIOS REQUIRES KERNEL > 64KiB otherwise bad vars TODO fix
-truncate "$KERNEL_IMG" -s $((8192 * 16))
-
 # Chores:
 cleanup() {
     if mountpoint -q "$MNT"; then
