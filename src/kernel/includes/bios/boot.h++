@@ -5,35 +5,37 @@
 
 struct [[gnu::packed]] ZeroPage32
 {
-    const char bootPartitionUUID[16];
+    const char boot_parition_uuid[16];
 
-    const char *UEFISystemTablePointerLow;
-    u32 UEFISystemTablePointerHigh; // better pray that this shit be 0
+    const void *uefi_system_table_ptr_low;
+    u32 uefi_system_table_ptr_high;
 
-    const char *bootCommandLineStringLow;
-    u32 bootCommandLineStringHigh; // better pray that this shit be 0
+    const char *boot_command_line_string_low;
+    u32 boot_command_line_string_high;
 
-    const u32 bootFlags; // did we boot off of UEFI and shi
+    /// @brief Boot Flags, like Boot Method (UEFI, LegacyCSM)
+    u32 boot_flags;
+
     union [[gnu::packed]] ZeroPageData {
         struct [[gnu::packed]] BIOSData
         {
             u8 drive;
-        } biosData;
+        } bios_data;
     };
 };
 
 struct [[gnu::packed]] ZeroPage64
 {
-    const char bootPartitionUUID[16];
+    const char boot_parition_uuid[16];
 
-    const char *UEFISystemTablePointer;
-    const char *bootCommandLineString;
+    const void *uefi_system_table_ptr;
+    const char *boot_command_line_str;
 
-    const u32 bootFlags; // did we boot off of UEFI and shi
+    u32 boot_flags; // did we boot off of UEFI and shi
     union [[gnu::packed]] ZeroPageData {
         struct [[gnu::packed]] BIOSData
         {
             u8 drive;
-        } biosData;
+        } bios_data;
     };
 };

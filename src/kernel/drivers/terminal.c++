@@ -10,24 +10,24 @@ u8 Terminal::SCREEN_WIDTH = 80;
 u8 Terminal::SCREEN_HEIGHT = 25;
 volatile u16 *Terminal::BASE_VGA_MEMORY = (volatile u16 *)0xB8000;
 
-size_t Terminal::cursorRow;
-size_t Terminal::cursorColumn;
-VGAColorEntry Terminal::currentColor;
-volatile u16 *Terminal::screenBuffer;
+size_t Terminal::cursor_row;
+size_t Terminal::cursor_column;
+VGAColorEntry Terminal::current_color;
+volatile u16 *Terminal::screen_buffer;
 
 void Terminal::initialize()
 {
-    cursorRow = 0;
-    cursorColumn = 0;
-    currentColor = make_color(VGAColor::WHITE, VGAColor::BLACK); // White on Black
-    screenBuffer = BASE_VGA_MEMORY;
+    cursor_row = 0;
+    cursor_column = 0;
+    current_color = make_color(VGAColor::WHITE, VGAColor::BLACK); // White on Black
+    screen_buffer = BASE_VGA_MEMORY;
 
     for (size_t y = 0; y < SCREEN_HEIGHT; y++)
     {
         for (size_t x = 0; x < SCREEN_WIDTH; x++)
         {
             const size_t index = y * SCREEN_WIDTH + x;
-            screenBuffer[index] = make_vga_entry(' ', currentColor);
+            screen_buffer[index] = make_vga_entry(' ', current_color);
         }
     }
 
@@ -40,7 +40,7 @@ void Terminal::initialize()
 
 void Terminal::setcolor(VGAColorEntry color)
 {
-    currentColor = color;
+    current_color = color;
 }
 
 void Terminal::putentryat(char c, VGAColorEntry color, size_t x, size_t y)
@@ -50,7 +50,7 @@ void Terminal::putentryat(char c, VGAColorEntry color, size_t x, size_t y)
         return; // Ignore out-of-bounds writes
     }
     const size_t index = y * SCREEN_WIDTH + x;
-    screenBuffer[index] = make_vga_entry(c, color);
+    screen_buffer[index] = make_vga_entry(c, color);
 }
 
 void Terminal::scroll()
@@ -60,14 +60,14 @@ void Terminal::scroll()
     {
         for (size_t x = 0; x < SCREEN_WIDTH; x++)
         {
-            screenBuffer[(y - 1) * SCREEN_WIDTH + x] = screenBuffer[y * SCREEN_WIDTH + x];
+            screen_buffer[(y - 1) * SCREEN_WIDTH + x] = screen_buffer[y * SCREEN_WIDTH + x];
         }
     }
 
     // Clear the last row
     for (size_t x = 0; x < SCREEN_WIDTH; x++)
     {
-        screenBuffer[(SCREEN_HEIGHT - 1) * SCREEN_WIDTH + x] = make_vga_entry(' ', currentColor);
+        screen_buffer[(SCREEN_HEIGHT - 1) * SCREEN_WIDTH + x] = make_vga_entry(' ', current_color);
     }
 }
 
@@ -76,32 +76,32 @@ void Terminal::putchar(char c)
     switch (c)
     {
     case '\n':
-        cursorColumn = 0;
-        if (++cursorRow == SCREEN_HEIGHT)
+        cursor_column = 0;
+        if (++cursor_row == SCREEN_HEIGHT)
         {
-            cursorRow--;
+            cursor_row--;
             Terminal::scroll();
         }
         break;
 
     case '\r':
-        cursorColumn = 0;
+        cursor_column = 0;
         break;
 
     default:
-        Terminal::putentryat(c, currentColor, cursorColumn, cursorRow);
+        Terminal::putentryat(c, current_color, cursor_column, cursor_row);
 
-        if (++cursorColumn == SCREEN_WIDTH)
+        if (++cursor_column == SCREEN_WIDTH)
         {
-            cursorColumn = 0;
-            if (++cursorRow == SCREEN_HEIGHT)
+            cursor_column = 0;
+            if (++cursor_row == SCREEN_HEIGHT)
             {
-                cursorRow--;
+                cursor_row--;
                 Terminal::scroll();
             }
         }
     }
-    set_cursor_position({.x = static_cast<u8>(cursorColumn), .y = static_cast<u8>(cursorRow)});
+    set_cursor_position({.x = static_cast<u8>(cursor_column), .y = static_cast<u8>(cursor_row)});
 }
 
 void Terminal::write(const char *data, size_t size)
@@ -118,11 +118,11 @@ void Terminal::puts(const char *data)
 
 void Terminal::clear(VGAColorEntry color)
 {
-    cursorRow = 0;
-    cursorColumn = 0;
-    currentColor = color;
+    cursor_row = 0;
+    cursor_column = 0;
+    current_color = color;
     for (u16 p = 0; p < (SCREEN_WIDTH * SCREEN_HEIGHT); p++)
-        screenBuffer[p] = make_vga_entry(' ', color);
+        screen_buffer[p] = make_vga_entry(' ', color);
 
     set_cursor_position({.x = 0, .y = 0});
 }
@@ -131,8 +131,8 @@ void Terminal::set_cursor_position(CursorPosition position)
 {
     u16 index = position.y * SCREEN_WIDTH + position.x;
 
-    cursorColumn = position.x;
-    cursorRow = position.y;
+    cursor_column = position.x;
+    cursor_row = position.y;
 
     outb(VGA_PORT_INDEX, 0x0E);
     outb(VGA_PORT_DATA, (index >> 8) & 0xFF);
@@ -153,9 +153,9 @@ CursorPosition Terminal::get_cursor_position()
     outb(VGA_PORT_INDEX, 0x0F); // Cursor low byte index
     position |= inb(VGA_PORT_DATA);
 
-    CursorPosition cursorPosition;
-    cursorPosition.x = position % SCREEN_WIDTH; // Column (x)
-    cursorPosition.y = position / SCREEN_WIDTH; // Row (y)
+    CursorPosition cursor_position;
+    cursor_position.x = position % SCREEN_WIDTH; // Column (x)
+    cursor_position.y = position / SCREEN_WIDTH; // Row (y)
 
-    return cursorPosition;
+    return cursor_position;
 }

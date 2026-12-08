@@ -59,8 +59,8 @@ crash:
     ; int 0x80
     ret
 
-global fastA20Reboot
-fastA20Reboot:
+global fast_a20_reboot
+fast_a20_reboot:
     in al, 0x92
     or al, 1
     out 0x92, al
