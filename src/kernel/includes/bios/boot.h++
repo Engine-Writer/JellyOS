@@ -3,7 +3,7 @@
 #include <utilities/helpers.h++>
 #include <utilities/types.h++>
 
-struct PACKED ZeroPage32
+struct [[gnu::packed]] ZeroPage32
 {
     const char bootPartitionUUID[16];
 
@@ -14,15 +14,15 @@ struct PACKED ZeroPage32
     u32 bootCommandLineStringHigh; // better pray that this shit be 0
 
     const u32 bootFlags; // did we boot off of UEFI and shi
-    union PACKED ZeroPageData {
-        struct PACKED BIOSData
+    union [[gnu::packed]] ZeroPageData {
+        struct [[gnu::packed]] BIOSData
         {
             u8 drive;
         } biosData;
     };
 };
 
-struct PACKED ZeroPage64
+struct [[gnu::packed]] ZeroPage64
 {
     const char bootPartitionUUID[16];
 
@@ -30,8 +30,8 @@ struct PACKED ZeroPage64
     const char *bootCommandLineString;
 
     const u32 bootFlags; // did we boot off of UEFI and shi
-    union PACKED ZeroPageData {
-        struct PACKED BIOSData
+    union [[gnu::packed]] ZeroPageData {
+        struct [[gnu::packed]] BIOSData
         {
             u8 drive;
         } biosData;

@@ -4,7 +4,7 @@
 #include <kstl/runtime.hpp>
 #include <utilities/types.h++>
 
-int Jelly::Kernel::System::Initialize([[maybe_unused]] ZeroPage32 *args)
+int Jelly::Kernel::System::initialize([[maybe_unused]] ZeroPage32 *args)
 {
     auto kstd_init = kstd::init({.allocator_info = {// TODO: Memory allocator
                                                     .alloc = [](size_t) -> void * { return nullptr; },
@@ -13,12 +13,14 @@ int Jelly::Kernel::System::Initialize([[maybe_unused]] ZeroPage32 *args)
                                  .panic = []() {}});
     if (!kstd_init)
     {
+        __builtin_trap(); // Fuck you bitch
         // TODO: Panic!
     }
 
-    Terminal::Initialize();
+    Terminal::initialize();
     Terminal::clear(Terminal::make_color(Terminal::VGAColor::MAGENTA, Terminal::VGAColor::BLUE));
     Terminal::puts("Hello, World!\n");
+
     if (!kstd_init)
         Terminal::puts("KSTD failed btw\n");
     else

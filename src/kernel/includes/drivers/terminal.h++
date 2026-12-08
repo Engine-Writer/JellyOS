@@ -64,7 +64,7 @@ static inline VGAEntry make_vga_entry(char c, VGAColorEntry color)
 }
 
 // C++ stuff
-void Initialize();
+void initialize();
 void setcolor(VGAColorEntry color);
 void putentryat(char c, VGAColorEntry color, size_t x, size_t y);
 void scroll();

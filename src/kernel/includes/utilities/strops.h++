@@ -9,8 +9,9 @@
 
 char *itoa(int32_t value, char *str, u32 base);
 
-int8_t strncmp(const char *str1, const char *str2, size_t n);
-size_t strlen(const char *str);
+#define strncmp __builtin_strncmp
+#define strlen __builtin_strlen
+
 size_t strlcat(char *dst, const char *src, size_t size);
 size_t strlcpy(char *dst, const char *src, size_t n);
 const char *strchr(const char *str, char chr);

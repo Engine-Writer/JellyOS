@@ -108,6 +108,8 @@ kStaticAssert(sizeof(size_t) == sizeof(uint64_t));
 kStaticAssert(sizeof(size_t) == sizeof(uint32_t));
 #endif
 
+// eyeing that three eighty six bud.
+
 kStaticAssert(CHAR_BIT == 8); // fun fact: char isnt technically explicitly defined as 8 bits
                               // so if an architecture is caught with another definition...
                               // idrk what to say to the devs of that one
@@ -118,6 +120,7 @@ using i8 = int8_t;
 using i16 = int16_t;
 using i32 = int32_t;
 using i64 = int64_t;
+// using i128 = __int128;
 
 using u8 = uint8_t;
 using u16 = uint16_t;
@@ -126,10 +129,12 @@ using u64 = uint64_t;
 #else
 
 // eww ugly syntax
+// noerlol: Lmao :sob:
 typedef int8_t i8;
 typedef int16_t i16;
 typedef int32_t i32;
 typedef int64_t i64;
+// typedef __int128 i128;
 
 typedef uint8_t u8;
 typedef uint16_t u16;

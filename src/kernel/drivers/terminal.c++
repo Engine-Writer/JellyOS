@@ -15,7 +15,7 @@ size_t Terminal::cursorColumn;
 VGAColorEntry Terminal::currentColor;
 volatile u16 *Terminal::screenBuffer;
 
-void Terminal::Initialize()
+void Terminal::initialize()
 {
     cursorRow = 0;
     cursorColumn = 0;

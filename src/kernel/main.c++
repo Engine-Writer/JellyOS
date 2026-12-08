@@ -3,8 +3,8 @@
 #include <drivers/terminal.h++>
 #include <utilities/types.h++>
 
-extern "C" int kmain([[maybe_unused]] ZeroPage32 *args)
+extern "C" i32 kmain([[maybe_unused]] ZeroPage32 *args)
 {
     using namespace Jelly::Kernel::System;
-    return Initialize(args);
+    return initialize(args);
 }
