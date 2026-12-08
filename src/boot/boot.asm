@@ -1041,15 +1041,23 @@ process64KiBPlus:
     mov esi, diskReadParams  ; pointer to DAP structure
 
     mov ecx, edx     ; copy filesize to ecx for chunk math
-    cmp ecx, UPPER_READ_LIMIT
-    jb .readAllOnce  ; if filesize < 32KiB, read once
-    
-    cmp ecx, UPPER_FILESIZE_LIMIT
-    jbe .readLoop              ; if filesize < 32KiB, read once
-    mov ecx, UPPER_FILESIZE_LIMIT
 
 .readLoop:
-    mov eax, UPPER_READ_LIMIT  ; chunk size = 32KiB
+    mov eax, ecx
+
+    push cx
+    mov cl, [bp - 4]
+    xor ebx, ebx
+    mov bx, 1
+    shl bx, cl  ; BX = SectorSize
+    pop cx
+
+    lea eax, [ecx + ebx - 1]
+    cmp ecx, UPPER_READ_LIMIT  ; chunk size = 32KiB
+    jb .dontChangeECX
+    mov eax, UPPER_READ_LIMIT
+
+.dontChangeECX:
     push ecx  ; save remaining filesize
     mov cl, [bp - 4]
     shr eax, cl
