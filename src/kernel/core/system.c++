@@ -16,14 +16,13 @@ int Jelly::Kernel::System::Initialize([[maybe_unused]] ZeroPage32 *args)
         // TODO: Panic!
     }
 
-    Terminal::initialize();
+    Terminal::Initialize();
     Terminal::clear(Terminal::make_color(Terminal::VGAColor::MAGENTA, Terminal::VGAColor::BLUE));
-    Terminal::writestring("Hello, World!\n");
-    Terminal::set_cursor_position({.x = 0, .y = 2});
+    Terminal::puts("Hello, World!\n");
     if (!kstd_init)
-        Terminal::writestring("KSTD failed btw\n");
+        Terminal::puts("KSTD failed btw\n");
     else
-        Terminal::writestring("KSTD succeeded yaey\n");
+        Terminal::puts("KSTD succeeded yaey\n");
 
     return 0;
 }
