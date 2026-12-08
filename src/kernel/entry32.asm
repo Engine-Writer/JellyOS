@@ -4,9 +4,10 @@
 [extern sudoku]
 
 entry32:
-    sub esp, 12
-    push esi    ; Zero page
-    call kmain
-    add esp, 16
+    sub esp, 12   ; Align esp to 16 bytes (required by SYSV-CCONV)
 
-    jmp sudoku
+    push esi      ; arg0 = struct ZeroPage32
+    call kmain    ; (call) i32 kmain(ZeroPage32)
+    add esp, 16   ;
+
+    jmp sudoku    ;

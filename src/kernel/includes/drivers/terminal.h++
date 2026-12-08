@@ -64,7 +64,7 @@ static inline VGAEntry make_vga_entry(char c, VGAColorEntry color)
 }
 
 // C++ stuff
-void Initialize();
+void initialize();
 void setcolor(VGAColorEntry color);
 void putentryat(char c, VGAColorEntry color, size_t x, size_t y);
 void scroll();
@@ -77,8 +77,8 @@ void clear(VGAColorEntry color);
 void set_cursor_position(CursorPosition position);
 CursorPosition get_cursor_position();
 
-extern size_t cursorRow;
-extern size_t cursorColumn;
-extern VGAColorEntry currentColor;
-extern volatile u16 *screenBuffer;
+extern size_t cursor_row;
+extern size_t cursor_column;
+extern VGAColorEntry current_color;
+extern volatile u16 *screen_buffer;
 } // namespace Terminal

@@ -6,5 +6,5 @@
 
 namespace Jelly::Kernel::System
 {
-int Initialize([[maybe_unused]] ZeroPage32 *args);
+int initialize([[maybe_unused]] ZeroPage32 *args);
 } // namespace Jelly::Kernel::System
