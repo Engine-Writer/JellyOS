@@ -1,9 +1,46 @@
 #include <core/hal.h++>
+#include <arch/x86/hal.h++>
 
 namespace Jelly::Kernel::HAL {
     InitData initalize(InitArgs args) {
-        return {
-            .processor_info 
-        };
+        InitData ret;
+
+        // x86 Block
+#ifdef HAL_Arch_x86
+        x86_init(args);
+        ProcessorInfo pinfo = x86_get_processor_info();
+        Arch::x86::MemoryMap *mmap = x86_get_memory_map();
+
+        ret.processor_info = pinfo;
+        for (size_t i = 0; i < mmap->n_entries; ++i) {
+            Arch::x86::MemoryMap::Entry entry = mmap->entries[i];
+            u8 usage;
+            if (entry.mem_type == Arch::x86::MemoryMap::MemoryType::Available) {
+                usage = 0;
+            } else {
+                usage = static_cast<u8>(entry.mem_type) + 1;
+            }
+            ret.memory_map.entries.push_back({
+                .start = static_cast<uintptr_t>(entry.base),
+                .end = static_cast<uintptr_t>(entry.base + entry.size - 1),
+                .usage = usage
+            });
+        }
+#endif
+
+        return ret;
+    }
+
+    void raise_int(InterruptID int_) {
+#ifdef HAL_Arch_x86
+        switch (int_) {
+            case InterruptID::syscall:
+                Arch::x86::asm_int(0x80);
+                break;
+            case InterruptID::illegal_instruction:
+                Arch::x86::asm_int(0x6);
+                break;
+        }
+#endif
     }
 }

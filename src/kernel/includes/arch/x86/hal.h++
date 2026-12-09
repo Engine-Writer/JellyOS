@@ -24,9 +24,13 @@ namespace Jelly::Kernel::Arch::x86 {
         u64 n_entries;
         Entry entries[];
     };
+
+    inline constexpr void asm_int(u8 n) {
+        asm volatile ("int %0" :: "i"(n) : "memory");
+    }
 }
 
-extern "C" void x86_init(HAL::InitData);
+extern "C" void x86_init(HAL::InitArgs);
 // This can be implemented directly in C++ tho
 extern "C" Arch::x86::MemoryMap* x86_get_memory_map();
 extern "C" HAL::ProcessorInfo x86_get_processor_info();

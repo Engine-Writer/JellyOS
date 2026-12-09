@@ -8,7 +8,7 @@ namespace Jelly::Kernel::HAL {
         struct Entry {
             uintptr_t start;
             uintptr_t end;
-            u8 usage;
+            u8 usage; // 0 = free, > 1 = implementation defined (subtract one for the actual value)
         };
 
         kstd::vector<Entry> entries;
@@ -31,6 +31,16 @@ namespace Jelly::Kernel::HAL {
         illegal_instruction
     };
 
+    /// @brief Initialize arch specific shit
+    /// @note Requires kSTL init and a valid registered allocator
     InitData initialize(InitArgs args);
+
+    /// @brief Raises an interrupt
     void raise_int(InterruptID int_);
 }
+
+#ifdef __i386__
+#define HAL_Arch_x86
+#else
+#error "Unsupported architecture"
+#endif
