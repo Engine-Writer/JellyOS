@@ -2,8 +2,9 @@
 
 #include "utilities/types.h++"
 #include <kstl/vector.hpp>
+#include <kstl/string_view.hpp>
 
-namespace Jelly::Kernel::HAL {
+namespace Jelly::HAL {
     struct MemoryMap {
         struct Entry {
             uintptr_t start;
@@ -14,7 +15,10 @@ namespace Jelly::Kernel::HAL {
         kstd::vector<Entry> entries;
     };
 
-    struct ProcessorInfo {
+    struct [[gnu::packed]] ProcessorInfo {
+        struct {
+            u64 cap[8];
+        } capabilities;
         u32 cpus;
     };
 

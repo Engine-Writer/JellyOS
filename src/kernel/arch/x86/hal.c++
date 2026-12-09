@@ -2,18 +2,34 @@
 #include <core/hal.h++>
 
 extern "C" u8 mmap_ent[];
+//        ecx:edx
+extern "C" u64 x86_cpuid_leaf1();
 
-extern "C" Arch::x86::MemoryMap* x86_get_memory_map() {
-    return reinterpret_cast<Arch::x86::MemoryMap*>(mmap_ent);
+namespace Jelly::Arch::x86 {
+    MemoryMap* get_memory_map() {
+        return reinterpret_cast<MemoryMap*>(mmap_ent);
+    }
+
+    HAL::ProcessorInfo get_processor_info() {
+        u64 ret = x86_cpuid_leaf1();
+        u32 edx = ret & 0xFFFF'FFFF;
+        u32 ecx = ret >> 32;
+
+        HAL::ProcessorInfo pinfo;
+        pinfo.capabilities.cap[0] = ecx;
+        pinfo.capabilities.cap[1] = edx;
+
+        return pinfo;
+    }
 }
 
-namespace Jelly::Kernel::HAL {
+namespace Jelly::HAL {
     InitData initalize(InitArgs args) {
         InitData ret;
 
         x86_init(args);
-        ProcessorInfo pinfo = x86_get_processor_info();
-        Arch::x86::MemoryMap *mmap = x86_get_memory_map();
+        ProcessorInfo pinfo = Arch::x86::get_processor_info();
+        Arch::x86::MemoryMap *mmap = Arch::x86::get_memory_map();
 
         ret.processor_info = pinfo;
         for (size_t i = 0; i < mmap->n_entries; ++i) {

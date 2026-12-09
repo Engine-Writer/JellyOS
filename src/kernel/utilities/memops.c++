@@ -15,7 +15,7 @@ u8 *memset_pattern(void *ptr, const void *pattern, size_t pattern_size, size_t n
     return p;
 }
 
-void *memset(void *ptr, int value, size_t num)
+extern "C" void *memset(void *ptr, int value, size_t num)
 {
     u8 *p = reinterpret_cast<u8 *>(ptr);
     while (num--)
@@ -25,7 +25,7 @@ void *memset(void *ptr, int value, size_t num)
     return ptr;
 }
 
-void *memcpy(void *dest, const void *src, size_t n)
+extern "C" void *memcpy(void *dest, const void *src, size_t n)
 {
     u8 *d = reinterpret_cast<u8 *>(dest);
     const u8 *s = reinterpret_cast<const u8 *>(src);

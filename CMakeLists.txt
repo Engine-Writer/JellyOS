@@ -31,7 +31,6 @@ target_compile_options(kstl PRIVATE
     -fno-builtin
     -fno-asynchronous-unwind-tables
     -fno-unwind-tables
-    -nostdinc++
     -mno-sse
     -mno-mmx
     -Wall
