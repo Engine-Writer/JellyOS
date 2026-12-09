@@ -1,12 +1,16 @@
-#include <core/hal.h++>
 #include <arch/x86/hal.h++>
+#include <core/hal.h++>
+
+extern "C" u8 mmap_ent[];
+
+extern "C" Arch::x86::MemoryMap* x86_get_memory_map() {
+    return reinterpret_cast<Arch::x86::MemoryMap*>(mmap_ent);
+}
 
 namespace Jelly::Kernel::HAL {
     InitData initalize(InitArgs args) {
         InitData ret;
 
-        // x86 Block
-#ifdef HAL_Arch_x86
         x86_init(args);
         ProcessorInfo pinfo = x86_get_processor_info();
         Arch::x86::MemoryMap *mmap = x86_get_memory_map();
@@ -26,13 +30,11 @@ namespace Jelly::Kernel::HAL {
                 .usage = usage
             });
         }
-#endif
 
         return ret;
     }
 
     void raise_int(InterruptID int_) {
-#ifdef HAL_Arch_x86
         switch (int_) {
             case InterruptID::syscall:
                 Arch::x86::asm_int(0x80);
@@ -41,6 +43,5 @@ namespace Jelly::Kernel::HAL {
                 Arch::x86::asm_int(0x6);
                 break;
         }
-#endif
     }
 }
