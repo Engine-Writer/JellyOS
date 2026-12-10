@@ -28,7 +28,7 @@ HAL::ProcessorInfo get_processor_info()
 
 namespace Jelly::HAL
 {
-InitData initalize(InitArgs args)
+InitData initialize(InitArgs args)
 {
     InitData ret;
 
