@@ -72,7 +72,7 @@ menuentry "Test" {
 EOF
 
 sudo umount "$MNT"
-qemu-system-x86_64 -drive file="$IMG",format=raw,if=ide -m 256M -boot c -s
+qemu-system-x86_64 -drive file="$IMG",format=raw,if=ide -m 256M -boot c -s -enable-kvm
 
 # qemu-system-x86_64 \
 #   -drive file="$IMG",format=raw,if=none,id=disk \

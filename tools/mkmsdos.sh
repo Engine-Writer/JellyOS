@@ -68,4 +68,4 @@ menuentry "Test" {
 EOF
 
 sudo umount "${LOOPDEV}p1"
-qemu-system-x86_64 -drive file="$IMG",format=raw,if=ide -m 256M -boot c
+qemu-system-x86_64 -drive file="$IMG",format=raw,if=ide -m 256M -boot c -s -enable-kvm
