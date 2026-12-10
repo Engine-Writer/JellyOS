@@ -3,7 +3,7 @@
 
 extern "C" uint8_t mmap_ent[];
 //        ecx:edx
-extern "C" uint64_t x86_cpuid_leaf1();
+extern "C" uint64_t x86_cpuid_leaf(uint32_t leaf);
 
 namespace Jelly::Arch::x86
 {
@@ -14,7 +14,7 @@ MemoryMap *get_memory_map()
 
 HAL::ProcessorInfo get_processor_info()
 {
-    uint64_t ret = x86_cpuid_leaf1();
+    uint64_t ret = x86_cpuid_leaf(1);
     uint32_t edx = ret & 0xFFFF'FFFF;
     uint32_t ecx = ret >> 32;
 
