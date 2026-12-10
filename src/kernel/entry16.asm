@@ -148,22 +148,7 @@ start_protected_mode:
 	mov ebp, 0x90000  ; TODO: POST C++ LOAD CHANGE TS PLEASE GUYS
 	mov esp, ebp
 
-    call fpu_init
     jmp entry32
-
-fpu_init:
-    clts
-    mov eax, cr0
-    and eax, ~(1 << 2)
-    or eax, (1 << 1);
-    mov cr0, eax
-    mov eax, cr4
-    or eax, 3 << 9
-    mov cr4, eax
-    fninit
-    fclex
-
-    ret
 
 
 align 8
