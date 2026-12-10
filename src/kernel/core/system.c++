@@ -47,10 +47,6 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
     else
         Terminal::puts("KSTD succeeded yaey\n");
 
-    for (int i = 100'000'000; i > 0; i--)
-        ;
-    panic();
-
     return 0;
 }
 
