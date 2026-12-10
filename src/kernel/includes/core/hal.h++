@@ -9,7 +9,7 @@ namespace Jelly::HAL {
         struct Entry {
             uintptr_t start;
             uintptr_t end;
-            u8 usage; // 0 = free, > 1 = implementation defined (subtract one for the actual value)
+            uint8_t usage; // 0 = free, > 1 = implementation defined (subtract one for the actual value)
         };
 
         kstd::vector<Entry> entries;
@@ -17,9 +17,9 @@ namespace Jelly::HAL {
 
     struct [[gnu::packed]] ProcessorInfo {
         struct {
-            u64 cap[8];
+            uint64_t cap[8];
         } capabilities;
-        u32 cpus;
+        uint32_t cpus;
     };
 
     struct InitData {
@@ -31,7 +31,7 @@ namespace Jelly::HAL {
     struct InitArgs {};
 
     enum class InterruptID {
-        syscall, // 0x80 on i386, syscall instruction on x64
+        syscall, // 0x80 on int386_t, syscall instruction on x64
         illegal_instruction
     };
 

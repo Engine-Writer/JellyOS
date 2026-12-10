@@ -5,26 +5,26 @@
 namespace Jelly {
     namespace Arch::x86 {
         struct MemoryMap {
-            enum class MemoryType : u32 {
+            enum class MemoryType : uint32_t {
                 Available = 1,
                 Reserved = 2,
                 ACPI_Freeable = 3,
                 ACPI_NVS = 4,
             };
             struct Entry {
-                u64 base;
-                u64 size;
+                uint64_t base;
+                uint64_t size;
                 MemoryType mem_type;
-                u32 reserved0_u32;
+                uint32_t reserved0_u32;
             };
 
             static_assert(sizeof(Entry) == 24);
 
-            u64 n_entries;
+            uint64_t n_entries;
             Entry entries[];
         };
 
-        inline constexpr void asm_int(u8 n) {
+        inline constexpr void asm_int(uint8_t n) {
             switch (n) {
 #include <autogen/interrupts.autogen>
             }

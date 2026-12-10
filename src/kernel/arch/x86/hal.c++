@@ -1,9 +1,9 @@
 #include <arch/x86/hal.h++>
 #include <core/hal.h++>
 
-extern "C" u8 mmap_ent[];
+extern "C" uint8_t mmap_ent[];
 //        ecx:edx
-extern "C" u64 x86_cpuid_leaf1();
+extern "C" uint64_t x86_cpuid_leaf1();
 
 namespace Jelly::Arch::x86 {
     MemoryMap* get_memory_map() {
@@ -11,9 +11,9 @@ namespace Jelly::Arch::x86 {
     }
 
     HAL::ProcessorInfo get_processor_info() {
-        u64 ret = x86_cpuid_leaf1();
-        u32 edx = ret & 0xFFFF'FFFF;
-        u32 ecx = ret >> 32;
+        uint64_t ret = x86_cpuid_leaf1();
+        uint32_t edx = ret & 0xFFFF'FFFF;
+        uint32_t ecx = ret >> 32;
 
         HAL::ProcessorInfo pinfo;
         pinfo.capabilities.cap[0] = ecx;
@@ -34,11 +34,11 @@ namespace Jelly::HAL {
         ret.processor_info = pinfo;
         for (size_t i = 0; i < mmap->n_entries; ++i) {
             Arch::x86::MemoryMap::Entry entry = mmap->entries[i];
-            u8 usage;
+            uint8_t usage;
             if (entry.mem_type == Arch::x86::MemoryMap::MemoryType::Available) {
                 usage = 0;
             } else {
-                usage = static_cast<u8>(entry.mem_type) + 1;
+                usage = static_cast<uint8_t>(entry.mem_type) + 1;
             }
             ret.memory_map.entries.push_back({
                 .start = static_cast<uintptr_t>(entry.base),
