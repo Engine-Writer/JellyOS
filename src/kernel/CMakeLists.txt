@@ -108,7 +108,6 @@ target_compile_options(kernel_elf PRIVATE
         -m32
         -march=i386
         -ffreestanding
-        -nostdinc++
         -fno-builtin
         -fno-stack-protector
         -fno-pic -fno-pie

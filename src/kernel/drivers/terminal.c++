@@ -6,14 +6,14 @@
 
 using namespace Terminal;
 
-uint8_t Terminal::SCREEN_WIDTH = 80;
-uint8_t Terminal::SCREEN_HEIGHT = 25;
-volatile uint16_t *Terminal::BASE_VGA_MEMORY = (volatile uint16_t *)0xB8000;
+u8 Terminal::SCREEN_WIDTH = 80;
+u8 Terminal::SCREEN_HEIGHT = 25;
+volatile u16 *Terminal::BASE_VGA_MEMORY = (volatile u16 *)0xB8000;
 
 size_t Terminal::cursor_row;
 size_t Terminal::cursor_column;
 VGAColorEntry Terminal::current_color;
-volatile uint16_t *Terminal::screen_buffer;
+volatile u16 *Terminal::screen_buffer;
 
 void Terminal::initialize()
 {
@@ -101,7 +101,7 @@ void Terminal::putchar(char c)
             }
         }
     }
-    set_cursor_position({.x = static_cast<uint8_t>(cursor_column), .y = static_cast<uint8_t>(cursor_row)});
+    set_cursor_position({.x = static_cast<u8>(cursor_column), .y = static_cast<u8>(cursor_row)});
 }
 
 void Terminal::write(const char *data, size_t size)
@@ -121,7 +121,7 @@ void Terminal::clear(VGAColorEntry color)
     cursor_row = 0;
     cursor_column = 0;
     current_color = color;
-    for (uint16_t p = 0; p < (SCREEN_WIDTH * SCREEN_HEIGHT); p++)
+    for (u16 p = 0; p < (SCREEN_WIDTH * SCREEN_HEIGHT); p++)
         screen_buffer[p] = make_vga_entry(' ', color);
 
     set_cursor_position({.x = 0, .y = 0});
@@ -129,7 +129,7 @@ void Terminal::clear(VGAColorEntry color)
 
 void Terminal::set_cursor_position(CursorPosition position)
 {
-    uint16_t index = position.y * SCREEN_WIDTH + position.x;
+    u16 index = position.y * SCREEN_WIDTH + position.x;
 
     cursor_column = position.x;
     cursor_row = position.y;
@@ -143,7 +143,7 @@ void Terminal::set_cursor_position(CursorPosition position)
 
 CursorPosition Terminal::get_cursor_position()
 {
-    uint16_t position = 0;
+    u16 position = 0;
 
     // Read the high byte
     outb(VGA_PORT_INDEX, 0x0E); // Cursor high byte index

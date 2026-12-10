@@ -5,8 +5,8 @@
 
 namespace Terminal
 {
-constexpr uint16_t VGA_PORT_INDEX = 0x3D4;
-constexpr uint16_t VGA_PORT_DATA = 0x3D5;
+constexpr u16 VGA_PORT_INDEX = 0x3D4;
+constexpr u16 VGA_PORT_DATA = 0x3D5;
 
 // VGA color constants (Foreground/Background)
 enum class VGAColor
@@ -29,13 +29,13 @@ enum class VGAColor
     WHITE = 15,
 };
 
-using VGAColorEntry = uint8_t;
-using VGAEntry = uint16_t;
+using VGAColorEntry = u8;
+using VGAEntry = u16;
 
 struct CursorPosition
 {
-    uint8_t x;
-    uint8_t y;
+    u8 x;
+    u8 y;
 };
 
 constexpr VGAColor FG_INFO = VGAColor::LIGHT_GREY;  // Neutral informational messages
@@ -47,20 +47,20 @@ constexpr VGAColor FG_FATAL = VGAColor::RED;        // Critical errors (darker r
 constexpr VGAColor FG_HINT = VGAColor::LIGHT_BLUE;  // Tips or hints
 constexpr VGAColor FG_PROMPT = VGAColor::WHITE;     // User prompts or input text
 
-extern uint8_t SCREEN_WIDTH;
-extern uint8_t SCREEN_HEIGHT;
-extern volatile uint16_t *BASE_VGA_MEMORY;
+extern u8 SCREEN_WIDTH;
+extern u8 SCREEN_HEIGHT;
+extern volatile u16 *BASE_VGA_MEMORY;
 
 // Function prototypes for terminal handling
 // Inlines
 static inline VGAColorEntry make_color(VGAColor fg, VGAColor bg)
 {
-    return static_cast<uint8_t>(fg) | static_cast<uint8_t>(bg) << 4;
+    return static_cast<u8>(fg) | static_cast<u8>(bg) << 4;
 }
 
 static inline VGAEntry make_vga_entry(char c, VGAColorEntry color)
 {
-    return static_cast<uint8_t>(c) | static_cast<uint8_t>(color) << 8;
+    return static_cast<u8>(c) | static_cast<u8>(color) << 8;
 }
 
 // C++ stuff
@@ -80,5 +80,5 @@ CursorPosition get_cursor_position();
 extern size_t cursor_row;
 extern size_t cursor_column;
 extern VGAColorEntry current_color;
-extern volatile uint16_t *screen_buffer;
+extern volatile u16 *screen_buffer;
 } // namespace Terminal
