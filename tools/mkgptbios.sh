@@ -1,14 +1,15 @@
 #!/bin/bash
 set -euo pipefail
 
-IMG=/tmp/testimg.img
+TMPDIR="$(mktemp -d)"
+IMG="${TMPDIR}/testimg.img"
 VBR_BIN=vbr.bin
 MNT=/mnt/testboot
 BPBMAKE=tools/bpbmake
 KERNEL_ETCH=tools/kernel_etch
 SECSIZE=512
 BTRFS_SIZE=4096
-KERNEL_IMG=/tmp/kernel.bin
+KERNEL_IMG="${TMPDIR}/kernel.bin"
 KERNEL_OFFSET=80  # unit is KiB
 
 # FIXME: PATH ASSUMPTION MADE...
@@ -71,7 +72,7 @@ menuentry "Test" {
 EOF
 
 sudo umount "$MNT"
-qemu-system-x86_64 -drive file="$IMG",format=raw,if=ide -m 256M -boot c -s
+qemu-system-x86_64 -drive file="$IMG",format=raw,if=ide -m 256M -boot c -s -enable-kvm
 
 # qemu-system-x86_64 \
 #   -drive file="$IMG",format=raw,if=none,id=disk \
