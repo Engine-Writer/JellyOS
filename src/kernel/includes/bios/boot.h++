@@ -44,7 +44,8 @@ struct [[gnu::packed]] ZeroPage32
     /// @brief Boot Flags, like Boot Method (UEFI, LegacyCSM)
     uint32_t boot_flags;
 
-    union [[gnu::packed]] ZeroPageData {
+    union [[gnu::packed]] ZeroPageData
+    {
         struct [[gnu::packed]] BIOSData
         {
             uint8_t drive;
@@ -61,7 +62,8 @@ struct [[gnu::packed]] ZeroPage64
     const void *boot_code_ptr;
 
     uint32_t boot_flags; // did we boot off of UEFI and shi
-    union [[gnu::packed]] ZeroPageData {
+    union [[gnu::packed]] ZeroPageData 
+    {
         struct [[gnu::packed]] BIOSData
         {
             uint8_t drive;
