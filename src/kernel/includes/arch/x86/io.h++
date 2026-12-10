@@ -3,7 +3,7 @@
 #include <utilities/types.h++>
 
 #ifdef __cplusplus
-constexpr u16 UNUSED_PORT = 0x80;
+constexpr uint16_t UNUSED_PORT = 0x80;
 #else
 #define UNUSED_PORT 0x80
 #endif
@@ -13,14 +13,14 @@ extern "C"
 {
 #endif
 
-    void __attribute__((cdecl)) outb(u16 port, u8 value);
-    u8 __attribute__((cdecl)) inb(u16 port);
+    void __attribute__((cdecl)) outb(uint16_t port, uint8_t value);
+    uint8_t __attribute__((cdecl)) inb(uint16_t port);
 
-    void __attribute__((cdecl)) outw(u16 port, u16 value);
-    u16 __attribute__((cdecl)) inw(u16 port);
+    void __attribute__((cdecl)) outw(uint16_t port, uint16_t value);
+    uint16_t __attribute__((cdecl)) inw(uint16_t port);
 
-    void __attribute__((cdecl)) outl(u16 port, u32 value);
-    u32 __attribute__((cdecl)) inl(u16 port);
+    void __attribute__((cdecl)) outl(uint16_t port, uint32_t value);
+    uint32_t __attribute__((cdecl)) inl(uint16_t port);
 
     void __attribute__((cdecl)) fastA20Reboot();
 
@@ -33,7 +33,7 @@ static inline void iowait()
     outb(UNUSED_PORT, 0);
 }
 
-static inline void cpuGetMSR(u32 msr, u32 &eax, u32 &edx)
+static inline void cpuGetMSR(uint32_t msr, uint32_t &eax, uint32_t &edx)
 {
     // Inline assembly to read from the MSR
     asm("rdmsr"                // MSR read instruction
@@ -42,7 +42,7 @@ static inline void cpuGetMSR(u32 msr, u32 &eax, u32 &edx)
     );
 }
 
-static inline void cpuSetMSR(u32 msr, u32 eax, u32 edx)
+static inline void cpuSetMSR(uint32_t msr, uint32_t eax, uint32_t edx)
 {
     // Inline assembly to write to the MSR
     asm("wrmsr"                        // MSR write instruction
@@ -51,9 +51,9 @@ static inline void cpuSetMSR(u32 msr, u32 eax, u32 edx)
     );
 }
 
-static inline u8 apicEnablable()
+static inline uint8_t apicEnablable()
 {
-    u32 edx;
+    uint32_t edx;
 
     // CPUID with EAX = 1 to get feature information
     __asm__ volatile("cpuid"
@@ -69,7 +69,7 @@ static inline u8 apicEnablable()
     }
 
     // Get the APIC base address from MSR 0x1B
-    u32 eax, edx_base;
+    uint32_t eax, edx_base;
     cpuGetMSR(0x1B, eax, edx_base); // APIC Base MSR
 
     // Check if the APIC is currently enabled (bit 11)

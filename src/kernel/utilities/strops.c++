@@ -1,7 +1,7 @@
 #include <utilities/memops.h++>
 #include <utilities/types.h++>
 
-char *itoa(i32 value, char *str, u32 base)
+char *itoa(int32_t value, char *str, uint32_t base)
 {
     int i = 0;
     int is_negative = 0;
@@ -48,13 +48,13 @@ char *itoa(i32 value, char *str, u32 base)
     return str;
 }
 
-i8 strncmp(const char *str1, const char *str2, size_t n)
+int8_t strncmp(const char *str1, const char *str2, size_t n)
 {
     while (n-- > 0)
     {
         if (*str1 != *str2)
         {
-            return static_cast<u8>(*str1) - static_cast<u8>(*str2);
+            return static_cast<uint8_t>(*str1) - static_cast<uint8_t>(*str2);
         }
         if (*str1 == '\0')
         {
@@ -157,12 +157,12 @@ void strswap(char *str, char char1, char char2)
     }
 }
 
-u32 strcount(char *str, char char1)
+uint32_t strcount(char *str, char char1)
 {
     if (str == nullptr)
         return 0;
 
-    u32 count = 0;
+    uint32_t count = 0;
 
     while (*str)
     {

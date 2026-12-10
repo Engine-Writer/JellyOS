@@ -114,30 +114,3 @@ kStaticAssert(CHAR_BIT == 8); // fun fact: char isnt technically explicitly defi
                               // so if an architecture is caught with another definition...
                               // idrk what to say to the devs of that one
 #undef kStaticAssert
-
-#ifdef __cplusplus
-using i8 = int8_t;
-using i16 = int16_t;
-using i32 = int32_t;
-using i64 = int64_t;
-// using i128 = __int128;
-
-using u8 = uint8_t;
-using u16 = uint16_t;
-using u32 = uint32_t;
-using u64 = uint64_t;
-#else
-
-// eww ugly syntax
-// noerlol: Lmao :sob:
-typedef int8_t i8;
-typedef int16_t i16;
-typedef int32_t i32;
-typedef int64_t i64;
-// typedef __int128 i128;
-
-typedef uint8_t u8;
-typedef uint16_t u16;
-typedef uint32_t u32;
-typedef uint64_t u64;
-#endif
