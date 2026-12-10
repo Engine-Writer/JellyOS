@@ -1,9 +1,19 @@
 #include <bios/boot.h++>
 #include <core/system.h++>
+#include <drivers/api.hpp>
 #include <drivers/terminal.h++>
 #include <kstl/runtime.hpp>
 #include <kstl/utility.hpp>
 #include <utilities/types.h++>
+
+static bool driver_entry()
+{
+    Terminal::puts("Hey there!");
+    return true;
+}
+
+REGISTER_DRIVER(my_driver, "My sick driver", "Does cool things", "1.0.0", DRVLICENSE_DEFAULT,
+                drivers::driver_init_order::urgent, driver_entry, nullptr);
 
 int Jelly::Kernel::System::initialize([[maybe_unused]] ZeroPage32 *args)
 {
@@ -26,6 +36,7 @@ int Jelly::Kernel::System::initialize([[maybe_unused]] ZeroPage32 *args)
         Terminal::puts("KSTD failed btw\n");
     else
         Terminal::puts("KSTD succeeded yaey\n");
+    drivers::initialize_some(drivers::driver_init_order::urgent);
 
     return 0;
 }

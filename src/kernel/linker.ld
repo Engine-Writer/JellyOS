@@ -37,6 +37,13 @@ SECTIONS
         *(.rodata .rodata.*)
     }
 
+    
+    .drivers : SUBALIGN(1) {
+        __drivers_start = .;
+        KEEP(*(.drivers))
+        __drivers_end = .;
+    } :data
+
     .bss ALIGN(4096) (NOLOAD) :
     {
         Q_bss_start = .;
