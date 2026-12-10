@@ -1,7 +1,7 @@
 ---
 Language:        Cpp
 AlignAfterOpenBracket: true
-AccessModifierOffset: -2
+AccessModifierOffset: -4
 AlignArrayOfStructures: None
 AlignConsecutiveAssignments:
   Enabled:         false
