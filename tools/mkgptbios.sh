@@ -1,14 +1,15 @@
 #!/bin/bash
 set -euo pipefail
 
-IMG=/tmp/testimg.img
+TMPDIR="$(mktemp -d)"
+IMG="${TMPDIR}/testimg.img"
 VBR_BIN=vbr.bin
 MNT=/mnt/testboot
 BPBMAKE=tools/bpbmake
 KERNEL_ETCH=tools/kernel_etch
 SECSIZE=512
 BTRFS_SIZE=4096
-KERNEL_IMG=/tmp/kernel.bin
+KERNEL_IMG="${TMPDIR}/kernel.bin"
 KERNEL_OFFSET=80  # unit is KiB
 
 # FIXME: PATH ASSUMPTION MADE...

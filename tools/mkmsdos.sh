@@ -1,23 +1,57 @@
 #!/bin/bash
 set -eou pipefail
 
-IMG=test.img
+TMPDIR="$(mktemp -d)"
+IMG="${TMPDIR}/testimg.img"
 VBR_BIN=vbr.bin
 MNT=/mnt/testboot
+BPBMAKE=tools/bpbmake
+KERNEL_ETCH=tools/kernel_etch
+SECSIZE=512
+BTRFS_SIZE=4096
+KERNEL_IMG="${TMPDIR}/kernel.bin"
+KERNEL_OFFSET=80  # unit is KiB
 
-truncate $IMG -s 96M
-sudo losetup -D
-LOOPDEV=$(sudo losetup --find --nooverlap --show $IMG -P)
+# FIXME: PATH ASSUMPTION MADE...
+KERNEL_IMG=build/src/kernel/kernel.bin
+VBR_BIN=build/src/boot/boot.bin
+
+if [[ ! -f "$KERNEL_IMG" ]]; then
+    echo "Kernel binary \`${KERNEL_IMG}\` doesnt exist lmao build it first cro"
+    exit 1
+fi
+
+if (( $(stat -c%s "$KERNEL_IMG") > $((700 * 1024 * 1024)) )); then
+    echo "Kernel is bigger than 700 MiB! WRITE A BOOTSTRAPPER PLEASE"
+    exit 1
+fi
+
+# Chores:
+cleanup() {
+    if mountpoint -q "$MNT"; then
+        sudo umount "$MNT"
+    fi
+
+    if [[ -n "${LOOPDEV:-}" ]]; then
+        sudo losetup -d "$LOOPDEV" 2>/dev/null || true
+    fi
+}
+
+trap cleanup EXIT
+
+truncate "$IMG" -s 192M
+LOOPDEV=$(sudo losetup --find --nooverlap --sector-size $SECSIZE --show "$IMG" -P)
 sudo parted -s "$LOOPDEV" mklabel msdos
-sudo parted -s "$LOOPDEV" mkpart primary fat32 8MiB 56MiB
+sudo parted -s "$LOOPDEV" mkpart primary fat32 8MiB 136MiB
 sudo partprobe "$LOOPDEV"
 
-sudo mkfs.vfat -F 32 "${LOOPDEV}p1"
-sudo dd if=$VBR_BIN of="${LOOPDEV}p1" bs=1 count=3 conv=notrunc
-sudo dd if=$VBR_BIN of="${LOOPDEV}p1" bs=1 skip=90 seek=90 count=420 conv=notrunc
+sudo mkfs.btrfs -f -M -L MainSYS -s $BTRFS_SIZE -n $BTRFS_SIZE "${LOOPDEV}p1" 
+sudo dd if="$VBR_BIN" of="${LOOPDEV}p1" bs=512 count=16 conv=notrunc
+sudo "$BPBMAKE"     "$IMG" --entry mbr1 --sector-size $SECSIZE
+sudo "$KERNEL_ETCH" "${LOOPDEV}p1" "$KERNEL_IMG" --kernel-offset $(($KERNEL_OFFSET * 1024 / $SECSIZE))
 
-sudo mkdir -p $MNT
-sudo mount "${LOOPDEV}p1" $MNT
+sudo mkdir -p "$MNT"
+sudo mount "${LOOPDEV}p1" "$MNT"
 
 sudo mkdir -p "$MNT/boot/grub"
 sudo grub-install --target=i386-pc --boot-directory="$MNT/boot" --modules="part_msdos fat biosdisk" "$LOOPDEV"
@@ -34,4 +68,4 @@ menuentry "Test" {
 EOF
 
 sudo umount "${LOOPDEV}p1"
-qemu-system-x86_64 -drive file=test.img,format=raw,if=ide -m 256M -boot c
+qemu-system-x86_64 -drive file="$IMG",format=raw,if=ide -m 256M -boot c
