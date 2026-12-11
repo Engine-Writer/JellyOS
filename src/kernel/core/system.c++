@@ -6,15 +6,6 @@
 #include <kstl/utility.hpp>
 #include <utilities/types.h++>
 
-static bool driver_entry()
-{
-    Terminal::puts("Hey there!");
-    return true;
-}
-
-REGISTER_DRIVER(my_driver, "My sick driver", "Does cool things", "1.0.0", DRVLICENSE_DEFAULT,
-                Jelly::Drivers::DriverInitOrder::Urgent, driver_entry, nullptr);
-
 int Jelly::Kernel::System::initialize([[maybe_unused]] ZeroPage32 *args)
 {
     auto kstd_init = kstd::init({.allocator_info = {// TODO: Memory allocator
