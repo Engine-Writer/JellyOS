@@ -1,4 +1,4 @@
-#include <arch/x86/io.h++>
+#include <arch/native/io.h++>
 #include <drivers/api.h++>
 #include <drivers/terminal.h++>
 #include <utilities/memops.h++>
@@ -33,13 +33,11 @@ bool initialize()
         }
     }
 
-    outb(VGA_PORT_INDEX, 0x0C);
-    outb(VGA_PORT_DATA, 0x00);
+    Jelly::Arch::Native::IO::outb(VGA_PORT_INDEX, 0x0C);
+    Jelly::Arch::Native::IO::outb(VGA_PORT_DATA, 0x00);
 
-    outb(VGA_PORT_INDEX, 0x0D);
-    outb(VGA_PORT_DATA, 0x00);
-
-    return true; // TODO: Error checking
+    Jelly::Arch::Native::IO::outb(VGA_PORT_INDEX, 0x0D);
+    Jelly::Arch::Native::IO::outb(VGA_PORT_DATA, 0x00);
 }
 
 void setcolor(VGAColorEntry color)
@@ -105,7 +103,7 @@ void putchar(char c)
             }
         }
     }
-    set_cursor_position({.x = static_cast<uint8_t>(cursor_column), .y = static_cast<uint8_t>(cursor_row)});
+    set_cursor_position({.x = static_cast<u8>(cursor_column), .y = static_cast<u8>(cursor_row)});
 }
 
 void write(const char *data, size_t size)
@@ -125,7 +123,7 @@ void clear(VGAColorEntry color)
     cursor_row = 0;
     cursor_column = 0;
     current_color = color;
-    for (uint16_t p = 0; p < (SCREEN_WIDTH * SCREEN_HEIGHT); p++)
+    for (u16 p = 0; p < (SCREEN_WIDTH * SCREEN_HEIGHT); p++)
         screen_buffer[p] = make_vga_entry(' ', color);
 
     set_cursor_position({.x = 0, .y = 0});
@@ -133,29 +131,29 @@ void clear(VGAColorEntry color)
 
 void set_cursor_position(CursorPosition position)
 {
-    uint16_t index = position.y * SCREEN_WIDTH + position.x;
+    u16 index = position.y * SCREEN_WIDTH + position.x;
 
     cursor_column = position.x;
     cursor_row = position.y;
 
-    outb(VGA_PORT_INDEX, 0x0E);
-    outb(VGA_PORT_DATA, (index >> 8) & 0xFF);
+    Jelly::Arch::Native::IO::outb(VGA_PORT_INDEX, 0x0E);
+    Jelly::Arch::Native::IO::outb(VGA_PORT_DATA, (index >> 8) & 0xFF);
 
-    outb(VGA_PORT_INDEX, 0x0F);
-    outb(VGA_PORT_DATA, index & 0xFF);
+    Jelly::Arch::Native::IO::outb(VGA_PORT_INDEX, 0x0F);
+    Jelly::Arch::Native::IO::outb(VGA_PORT_DATA, index & 0xFF);
 }
 
 CursorPosition get_cursor_position()
 {
-    uint16_t position = 0;
+    u16 position = 0;
 
     // Read the high byte
-    outb(VGA_PORT_INDEX, 0x0E); // Cursor high byte index
-    position = inb(VGA_PORT_DATA) << 8;
+    Jelly::Arch::Native::IO::outb(VGA_PORT_INDEX, 0x0E); // Cursor high byte index
+    position = Jelly::Arch::Native::IO::inb(VGA_PORT_DATA) << 8;
 
     // Read the low byte
-    outb(VGA_PORT_INDEX, 0x0F); // Cursor low byte index
-    position |= inb(VGA_PORT_DATA);
+    Jelly::Arch::Native::IO::outb(VGA_PORT_INDEX, 0x0F); // Cursor low byte index
+    position |= Jelly::Arch::Native::IO::inb(VGA_PORT_DATA);
 
     CursorPosition cursor_position;
     cursor_position.x = position % SCREEN_WIDTH; // Column (x)

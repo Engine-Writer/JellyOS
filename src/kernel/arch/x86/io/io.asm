@@ -1,67 +1,45 @@
 [section .text]
 
 [bits 32]
-global outb
-outb:
+global outb_x86
+outb_x86:
     mov dx, [esp + 4]
     mov al, [esp + 8]
     out dx, al
     ret
 
-global inb
-inb:
+global inb_x86
+inb_x86:
     mov dx, [esp + 4]
     xor eax, eax
     in al, dx
     ret
 
-global outw
-outw:
+global outw_x86
+outw_x86:
     mov dx, [esp + 4]
     mov ax, [esp + 8]
     out dx, ax
     ret
 
-global inw
-inw:
+global inw_x86
+inw_x86:
     mov dx, [esp + 4]
     xor eax, eax
     in ax, dx
     ret
 
-global outl
-outl:
+global outl_x86
+outl_x86:
     mov dx,  [esp + 4]
     mov eax, [esp + 8]
     out dx, eax
     ret
 
-global inl
-inl:
+global inl_x86
+inl_x86:
     mov dx, [esp + 4]
     xor eax, eax
     in eax, dx
     ret
-
-
-global hcf
-hcf:
-    cli
-    hlt
-    jmp hcf
-
-global crash
-crash:
-    ; div by 0
-    mov ecx, 0x1337
-    mov eax, 0
-    div eax
-    ; int 0x80
-    ret
-
-global fast_a20_reboot
-fast_a20_reboot:
-    in al, 0x92
-    or al, 1
-    out 0x92, al
 
