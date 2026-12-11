@@ -31,7 +31,7 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
 
     if (!kstd_init)
     {
-        panic();
+        panic("initialization of kernel failed!");
     }
 
     // Initialize HAL
@@ -50,7 +50,7 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
     return 0;
 }
 
-void panic()
+void panic(const char* reason)
 {
     Terminal::clear(Terminal::make_color(Terminal::VGAColor::RED, Terminal::VGAColor::BLACK));
     Terminal::puts("\n~-![[KERNEL PANIC]]!-~\n");
