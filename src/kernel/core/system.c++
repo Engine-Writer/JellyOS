@@ -20,7 +20,7 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
         bump_alloc_ptr += sz;
         if (bump_alloc_ptr > 4096)
         {
-            panic("from what i understood is that bump_alloc_ptr > 4096 (put by float314)");
+            panic("BSS reserved Heap Exhausted!");
         }
         return mem;
     };
