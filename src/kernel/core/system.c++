@@ -25,9 +25,7 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
         return mem;
     };
     kstl_init_data.allocator_info.free = [](void *) -> void {};
-    kstl_init_data.panic = []{
-      panic("kstl panic!");
-    }; // how does this work? please fix @noerolo or nullstack
+    kstl_init_data.panic = [] { panic("kstl panic!"); }; // how does this work? please fix @noerolo or nullstack
 
     auto kstd_init = kstd::init(kstl_init_data);
 
@@ -52,7 +50,7 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
     return 0;
 }
 
-void panic(const char* reason)
+void panic(const char *reason)
 {
     Terminal::clear(Terminal::make_color(Terminal::VGAColor::RED, Terminal::VGAColor::BLACK));
     Terminal::puts("\n~-![[KERNEL PANIC]]!-~\n");

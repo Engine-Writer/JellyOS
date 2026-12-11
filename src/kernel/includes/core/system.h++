@@ -7,5 +7,5 @@
 namespace Jelly::Kernel::System
 {
 int initialize([[maybe_unused]] ZeroPage32 *args);
-[[noreturn]] void panic(const char*);
+[[noreturn]] void panic(const char *);
 } // namespace Jelly::Kernel::System
