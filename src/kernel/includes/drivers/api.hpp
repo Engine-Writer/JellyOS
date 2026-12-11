@@ -2,17 +2,17 @@
 
 #include <kstl/string_view.hpp>
 
-namespace drivers
+namespace Jelly::Drivers
 {
 
-enum class driver_init_order
+enum class DriverInitOrder
 {
-    urgent = 0,
-    after_mem = 1,
-    normal = 2,
+    Urgent = 0,
+    AfterMem = 1,
+    Normal = 2,
 };
 
-// so kstd::string_view cannot be made
+// so kstd::string_view cannot be made constexpr
 // so we have to use defines for this
 #define DRVLICENSE_GPL "GPL"
 #define DRVLICENSE_GPL2 "GPL2"
@@ -35,26 +35,26 @@ enum class driver_init_order
 
 #define DRVLICENSE_DEFAULT DRVLICENSE_GPL3
 
-struct driver
+struct Driver
 {
-    using init_fn_t = bool (*)(void);
-    using exit_fn_t = void (*)(void);
+    using InitFn = bool (*)(void);
+    using ExitFn = void (*)(void);
 
     const char *name = "???", *description = "???", *version = "1.0.0", *license = DRVLICENSE_DEFAULT;
 
-    init_fn_t init = nullptr;
-    exit_fn_t exit = nullptr;
+    InitFn init = nullptr;
+    ExitFn exit = nullptr;
 
-    driver_init_order order = driver_init_order::normal;
+    DriverInitOrder order = DriverInitOrder::Normal;
     bool initialized = false;
 };
 
-void initialize_some(driver_init_order order);
-} // namespace drivers
+void initialize_some(DriverInitOrder order);
+} // namespace Jelly::Drivers
 
 #define REGISTER_DRIVER(symbol, driver_name, driver_description, driver_version, driver_license, driver_order,         \
                         init_function, exit_function)                                                                  \
-    [[gnu::section(".drivers"), gnu::used, gnu::aligned(8)]] static drivers::driver symbol = {                         \
+    [[gnu::section(".drivers"), gnu::used, gnu::aligned(8)]] static Jelly::Drivers::Driver symbol = {                  \
         .name = driver_name,                                                                                           \
         .description = driver_description,                                                                             \
         .version = driver_version,                                                                                     \

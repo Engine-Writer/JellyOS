@@ -1,16 +1,16 @@
 #include <drivers/api.hpp>
 
-namespace drivers
+namespace Jelly::Drivers
 {
 extern "C"
 {
-    extern driver __drivers_start[];
-    extern driver __drivers_end[];
+    extern Driver __drivers_start[];
+    extern Driver __drivers_end[];
 }
 
-void initialize_some(driver_init_order order)
+void initialize_some(DriverInitOrder order)
 {
-    for (driver *current = __drivers_start; current < __drivers_end; ++current)
+    for (Driver *current = __drivers_start; current < __drivers_end; ++current)
     {
         if (current && !current->initialized && current->order == order && current->init)
         {
@@ -19,4 +19,4 @@ void initialize_some(driver_init_order order)
         }
     }
 }
-} // namespace drivers
+} // namespace Jelly::Drivers

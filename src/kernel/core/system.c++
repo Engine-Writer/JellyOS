@@ -13,7 +13,7 @@ static bool driver_entry()
 }
 
 REGISTER_DRIVER(my_driver, "My sick driver", "Does cool things", "1.0.0", DRVLICENSE_DEFAULT,
-                drivers::driver_init_order::urgent, driver_entry, nullptr);
+                Jelly::Drivers::DriverInitOrder::Urgent, driver_entry, nullptr);
 
 int Jelly::Kernel::System::initialize([[maybe_unused]] ZeroPage32 *args)
 {
@@ -36,7 +36,7 @@ int Jelly::Kernel::System::initialize([[maybe_unused]] ZeroPage32 *args)
         Terminal::puts("KSTD failed btw\n");
     else
         Terminal::puts("KSTD succeeded yaey\n");
-    drivers::initialize_some(drivers::driver_init_order::urgent);
+    Jelly::Drivers::initialize_some(Jelly::Drivers::DriverInitOrder::Urgent);
 
     return 0;
 }
