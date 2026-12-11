@@ -20,12 +20,12 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
         bump_alloc_ptr += sz;
         if (bump_alloc_ptr > 4096)
         {
-            panic();
+            panic("from what i understood is that bump_alloc_ptr > 4096 (put by float314)");
         }
         return mem;
     };
     kstl_init_data.allocator_info.free = [](void *) -> void {};
-    kstl_init_data.panic = panic;
+    kstl_init_data.panic = panic_no_reason; // how does this work? please fix @noerolo or nullstack
 
     auto kstd_init = kstd::init(kstl_init_data);
 
@@ -58,5 +58,10 @@ L0:
     asm volatile("cli");
     asm volatile("hlt");
     goto L0;
+}
+
+void panic_no_reason() 
+{
+  panic("no reason given!");
 }
 } // namespace Jelly::Kernel::System
