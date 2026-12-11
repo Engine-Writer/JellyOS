@@ -2,6 +2,7 @@
 #include <bios/boot.h++>
 #include <core/hal.h++>
 #include <core/system.h++>
+#include <drivers/api.hpp>
 #include <drivers/terminal.h++>
 #include <kstl/runtime.hpp>
 #include <kstl/utility.hpp>
@@ -47,7 +48,8 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
     if (!kstd_init)
         Terminal::puts("KSTD failed btw\n");
     else
-        Terminal::puts("KSTD succeeded yaey\n"); 
+        Terminal::puts("KSTD succeeded yaey\n");
+    Jelly::Drivers::initialize_some(Jelly::Drivers::DriverInitOrder::Urgent);
 
     return 0;
 }
