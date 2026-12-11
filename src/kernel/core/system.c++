@@ -47,9 +47,7 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
     if (!kstd_init)
         Terminal::puts("KSTD failed btw\n");
     else
-        Terminal::puts("KSTD succeeded yaey\n");
-
-    panic("test"); 
+        Terminal::puts("KSTD succeeded yaey\n"); 
 
     return 0;
 }
