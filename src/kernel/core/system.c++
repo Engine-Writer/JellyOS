@@ -50,12 +50,13 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
     return 0;
 }
 
-void panic(const char *reason)
+
+void panic(const kstd::string_view& reason)
 {
     Terminal::clear(Terminal::make_color(Terminal::VGAColor::RED, Terminal::VGAColor::BLACK));
     Terminal::puts("\n~-![[KERNEL PANIC]]!-~\n");
     Terminal::puts("Panic message recieved: ");
-    Terminal::puts(reason);
+    Terminal::puts(reason.data());
     Terminal::puts("\n\n\n Restart your PC.");
 L0:
     asm volatile("cli");
