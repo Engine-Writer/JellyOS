@@ -51,7 +51,7 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
 }
 
 
-void panic(const kstd::string_view& reason)
+void panic(const kstd::string_view& reason = "no reason given")
 {
     Terminal::clear(Terminal::make_color(Terminal::VGAColor::RED, Terminal::VGAColor::BLACK));
     Terminal::puts("\n~-![[KERNEL PANIC]]!-~\n");
