@@ -20,7 +20,7 @@ extern "C" void *memset(void *ptr, int value, size_t num)
     u8 *p = reinterpret_cast<u8 *>(ptr);
     while (num--)
     {
-        *p++ = (u8)value;
+        *p++ = static_cast<u8>(value);
     }
     return ptr;
 }
@@ -45,7 +45,7 @@ i8 memcmp(const void *ptr1, const void *ptr2, size_t n)
     {
         if (s1[i] != s2[i])
         {
-            return (i8)(s1[i] - s2[i]);
+            return static_cast<i8>(s1[i] - s2[i]);
         }
     }
     return 0;
@@ -77,7 +77,7 @@ i8 memcmp_const(const void *ptr1, const u8 val, size_t n)
     {
         if (s1[i] != val)
         {
-            return static_cast<u8>(s1[i] - val);
+            return static_cast<i8>(s1[i] - val);
         }
     }
     return 0;
