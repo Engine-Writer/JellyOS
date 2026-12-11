@@ -1,21 +1,23 @@
 #include <arch/x86/io.h++>
+#include <drivers/api.h++>
 #include <drivers/terminal.h++>
 #include <utilities/memops.h++>
 #include <utilities/strops.h++>
 #include <utilities/types.h++>
 
-using namespace Terminal;
+namespace Jelly::Drivers::Terminal
+{
 
-uint8_t Terminal::SCREEN_WIDTH = 80;
-uint8_t Terminal::SCREEN_HEIGHT = 25;
-volatile uint16_t *Terminal::BASE_VGA_MEMORY = (volatile uint16_t *)0xB8000;
+uint8_t SCREEN_WIDTH = 80;
+uint8_t SCREEN_HEIGHT = 25;
+volatile uint16_t *BASE_VGA_MEMORY = (volatile uint16_t *)0xB8000;
 
-size_t Terminal::cursor_row;
-size_t Terminal::cursor_column;
-VGAColorEntry Terminal::current_color;
-volatile uint16_t *Terminal::screen_buffer;
+size_t cursor_row;
+size_t cursor_column;
+VGAColorEntry current_color;
+volatile uint16_t *screen_buffer;
 
-void Terminal::initialize()
+bool initialize()
 {
     cursor_row = 0;
     cursor_column = 0;
@@ -36,14 +38,16 @@ void Terminal::initialize()
 
     outb(VGA_PORT_INDEX, 0x0D);
     outb(VGA_PORT_DATA, 0x00);
+
+    return true; // TODO: Error checking
 }
 
-void Terminal::setcolor(VGAColorEntry color)
+void setcolor(VGAColorEntry color)
 {
     current_color = color;
 }
 
-void Terminal::putentryat(char c, VGAColorEntry color, size_t x, size_t y)
+void putentryat(char c, VGAColorEntry color, size_t x, size_t y)
 {
     if (x >= SCREEN_WIDTH || y >= SCREEN_HEIGHT)
     {
@@ -53,7 +57,7 @@ void Terminal::putentryat(char c, VGAColorEntry color, size_t x, size_t y)
     screen_buffer[index] = make_vga_entry(c, color);
 }
 
-void Terminal::scroll()
+void scroll()
 {
     // Shift all rows up by one
     for (size_t y = 1; y < SCREEN_HEIGHT; y++)
@@ -71,7 +75,7 @@ void Terminal::scroll()
     }
 }
 
-void Terminal::putchar(char c)
+void putchar(char c)
 {
     switch (c)
     {
@@ -80,7 +84,7 @@ void Terminal::putchar(char c)
         if (++cursor_row == SCREEN_HEIGHT)
         {
             cursor_row--;
-            Terminal::scroll();
+            scroll();
         }
         break;
 
@@ -89,7 +93,7 @@ void Terminal::putchar(char c)
         break;
 
     default:
-        Terminal::putentryat(c, current_color, cursor_column, cursor_row);
+        putentryat(c, current_color, cursor_column, cursor_row);
 
         if (++cursor_column == SCREEN_WIDTH)
         {
@@ -97,26 +101,26 @@ void Terminal::putchar(char c)
             if (++cursor_row == SCREEN_HEIGHT)
             {
                 cursor_row--;
-                Terminal::scroll();
+                scroll();
             }
         }
     }
     set_cursor_position({.x = static_cast<uint8_t>(cursor_column), .y = static_cast<uint8_t>(cursor_row)});
 }
 
-void Terminal::write(const char *data, size_t size)
+void write(const char *data, size_t size)
 {
     for (size_t i = 0; i < size; i++)
-        Terminal::putchar(data[i]);
+        putchar(data[i]);
 }
 
-void Terminal::puts(const char *data)
+void puts(const char *data)
 {
     while (*data)
-        Terminal::putchar(*data++);
+        putchar(*data++);
 }
 
-void Terminal::clear(VGAColorEntry color)
+void clear(VGAColorEntry color)
 {
     cursor_row = 0;
     cursor_column = 0;
@@ -127,7 +131,7 @@ void Terminal::clear(VGAColorEntry color)
     set_cursor_position({.x = 0, .y = 0});
 }
 
-void Terminal::set_cursor_position(CursorPosition position)
+void set_cursor_position(CursorPosition position)
 {
     uint16_t index = position.y * SCREEN_WIDTH + position.x;
 
@@ -141,7 +145,7 @@ void Terminal::set_cursor_position(CursorPosition position)
     outb(VGA_PORT_DATA, index & 0xFF);
 }
 
-CursorPosition Terminal::get_cursor_position()
+CursorPosition get_cursor_position()
 {
     uint16_t position = 0;
 
@@ -159,3 +163,12 @@ CursorPosition Terminal::get_cursor_position()
 
     return cursor_position;
 }
+
+void shutdown()
+{
+}
+} // namespace Jelly::Drivers::Terminal
+
+REGISTER_DRIVER(terminal, "Terminal", "Core Terminal Driver", "1.0.0", DRVLICENSE_DEFAULT,
+                Jelly::Drivers::DriverInitOrder::Urgent, Jelly::Drivers::Terminal::initialize,
+                Jelly::Drivers::Terminal::shutdown);
