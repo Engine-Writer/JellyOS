@@ -2,7 +2,7 @@
 #include <bios/boot.h++>
 #include <core/hal.h++>
 #include <core/system.h++>
-#include <drivers/api.hpp>
+#include <drivers/api.h++>
 #include <drivers/terminal.h++>
 #include <kstl/runtime.hpp>
 #include <kstl/utility.hpp>
@@ -16,6 +16,10 @@ namespace Jelly::Kernel::System
 {
 int initialize([[maybe_unused]] ZeroPage32 *args)
 {
+    Jelly::Drivers::initialize_some(Drivers::DriverInitOrder::Urgent);
+
+    // TODO: Initialize proper memory allocator, and also change kSTL's allocator to that asw
+    // Jelly::Drivers::initialize_some(Drivers::DriverInitOrder::AfterMem);
     kstd::rt_init kstl_init_data;
     kstl_init_data.allocator_info.alloc = [](size_t sz) -> void * {
         uint8_t *mem = bump_alloc_buf + bump_alloc_ptr;
@@ -25,11 +29,10 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
             panic("BSS reserved Heap Exhausted!");
         }
         return mem;
-    }; 
+    };
 
     kstl_init_data.allocator_info.free = [](void *) -> void {};
     kstl_init_data.panic = [] { panic("kstl panic!"); }; // how does this work? please fix @noerolo or nullstack
-                                                         //
     auto kstd_init = kstd::init(kstl_init_data);
 
     if (!kstd_init)
@@ -39,29 +42,30 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
 
     // Initialize HAL
     // This also initializes the FPU on x86
-    Jelly::HAL::InitData hal_init = Jelly::HAL::initialize({});
+    HAL::InitData hal_init = HAL::initialize({});
 
-    Terminal::initialize();
-    Terminal::clear(Terminal::make_color(Terminal::VGAColor::MAGENTA, Terminal::VGAColor::BLUE));
-    Terminal::puts("Hello, World!\n");
+    Drivers::initialize_some(Drivers::DriverInitOrder::Normal);
+
+    Drivers::Terminal::clear(
+        Drivers::Terminal::make_color(Drivers::Terminal::VGAColor::MAGENTA, Drivers::Terminal::VGAColor::BLUE));
+    Drivers::Terminal::puts("Hello, World!\n");
 
     if (!kstd_init)
-        Terminal::puts("KSTD failed btw\n");
+        Drivers::Terminal::puts("KSTD failed btw\n");
     else
-        Terminal::puts("KSTD succeeded yaey\n");
-    Jelly::Drivers::initialize_some(Jelly::Drivers::DriverInitOrder::Urgent);
+        Drivers::Terminal::puts("KSTD succeeded yaey\n");
 
     return 0;
 }
 
-
-void panic(const char* reason = "no reason given")
+void panic(const char *reason = "no reason given")
 {
-    Terminal::clear(Terminal::make_color(Terminal::VGAColor::RED, Terminal::VGAColor::BLACK));
-    Terminal::puts("\n~-![[KERNEL PANIC]]!-~\n");
-    Terminal::puts("Panic message recieved: ");
-    Terminal::puts(reason);
-    Terminal::puts("\n\n\n Restart your PC.");
+    Drivers::Terminal::clear(
+        Drivers::Terminal::make_color(Drivers::Terminal::VGAColor::RED, Drivers::Terminal::VGAColor::BLACK));
+    Drivers::Terminal::puts("\n~-![[KERNEL PANIC]]!-~\n");
+    Drivers::Terminal::puts("Panic message recieved: ");
+    Drivers::Terminal::puts(reason);
+    Drivers::Terminal::puts("\n\n\n Restart your PC.");
 L0:
     asm volatile("cli");
     asm volatile("hlt");
