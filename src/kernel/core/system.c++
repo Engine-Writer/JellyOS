@@ -1,3 +1,4 @@
+#include "kstl/string_view.hpp"
 #include <bios/boot.h++>
 #include <core/hal.h++>
 #include <core/system.h++>
@@ -20,18 +21,19 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
         bump_alloc_ptr += sz;
         if (bump_alloc_ptr > 4096)
         {
-            panic();
+            panic("BSS reserved Heap Exhausted!");
         }
         return mem;
-    };
-    kstl_init_data.allocator_info.free = [](void *) -> void {};
-    kstl_init_data.panic = panic;
+    }; 
 
+    kstl_init_data.allocator_info.free = [](void *) -> void {};
+    kstl_init_data.panic = [] { panic("kstl panic!"); }; // how does this work? please fix @noerolo or nullstack
+                                                         //
     auto kstd_init = kstd::init(kstl_init_data);
 
     if (!kstd_init)
     {
-        panic();
+        panic("initialization of kernel failed!");
     }
 
     // Initialize HAL
@@ -45,18 +47,23 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
     if (!kstd_init)
         Terminal::puts("KSTD failed btw\n");
     else
-        Terminal::puts("KSTD succeeded yaey\n");
+        Terminal::puts("KSTD succeeded yaey\n"); 
 
     return 0;
 }
 
-void panic()
+
+void panic(const char* reason = "no reason given")
 {
     Terminal::clear(Terminal::make_color(Terminal::VGAColor::RED, Terminal::VGAColor::BLACK));
     Terminal::puts("\n~-![[KERNEL PANIC]]!-~\n");
+    Terminal::puts("Panic message recieved: ");
+    Terminal::puts(reason);
+    Terminal::puts("\n\n\n Restart your PC.");
 L0:
     asm volatile("cli");
     asm volatile("hlt");
     goto L0;
 }
+
 } // namespace Jelly::Kernel::System
