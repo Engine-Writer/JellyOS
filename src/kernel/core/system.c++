@@ -58,6 +58,7 @@ int initialize([[maybe_unused]] Jelly::Boot::ZeroPage *args)
     return 0;
 }
 
+
 void panic(const char *reason = "no reason given")
 {
     Drivers::Terminal::clear(
