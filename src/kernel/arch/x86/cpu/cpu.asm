@@ -46,14 +46,15 @@ cpuid_leaf1_x86:
     pop ebx ; Restore ebx
     ret
 
-global init_x86
-init_x86: ; ([HAL::InitArgs <-- [esp + sizeof]])
+global initialize_x86
+initialize_x86: ; ([HAL::InitArgs <-- [esp + sizeof]])
     pushad
-    call fpu_init
+    call initialize_x87
     popad
     ret
 
-fpu_init:
+global initialize_x87
+initialize_x87:
     clts
     mov eax, cr0
     and eax, ~(1 << 2)

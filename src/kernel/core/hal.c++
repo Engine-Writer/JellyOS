@@ -8,13 +8,11 @@ namespace Jelly::HAL
 {
 InitData initialize(InitArgs args)
 {
-    InitData ret;
+    InitData out;
 
     Jelly::Arch::Native::HAL::initialize();
-    ProcessorInfo pinfo = Jelly::Arch::Native::CPU::get_processor_info();
     Jelly::Memory::initialize(args.zero_page);
 
-    ret.processor_info = pinfo;
-    return ret;
+    return out;
 }
 } // namespace Jelly::HAL

@@ -38,6 +38,7 @@ bool initialize()
 
     Jelly::Arch::Native::IO::outb(VGA_PORT_INDEX, 0x0D);
     Jelly::Arch::Native::IO::outb(VGA_PORT_DATA, 0x00);
+    return true;
 }
 
 void setcolor(VGAColorEntry color)

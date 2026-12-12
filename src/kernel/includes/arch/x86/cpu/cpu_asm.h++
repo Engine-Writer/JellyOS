@@ -19,8 +19,8 @@ extern "C"
     u64 __attribute__((cdecl)) get_property_x86(u32 port);
 
     void __attribute__((cdecl)) cpuid_x86(u32 leaf, u32 subleaf, CPUIDReturnX86 *out); // WARNING: TRICK EXPLOSION
-    u64 __attribute__((cdecl)) cpuid_leaf1_x86();
-    void init_x86();
+    void initialize_x86();
+    void initialize_x87();
 
 #ifdef __cplusplus
 }
