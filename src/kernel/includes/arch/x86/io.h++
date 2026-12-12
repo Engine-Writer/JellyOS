@@ -13,16 +13,16 @@ extern "C"
 {
 #endif
 
-    void __attribute__((cdecl)) outb(uint16_t port, uint8_t value);
-    uint8_t __attribute__((cdecl)) inb(uint16_t port);
+    void outb(uint16_t port, uint8_t value);
+    uint8_t inb(uint16_t port);
 
-    void __attribute__((cdecl)) outw(uint16_t port, uint16_t value);
-    uint16_t __attribute__((cdecl)) inw(uint16_t port);
+    void outw(uint16_t port, uint16_t value);
+    uint16_t inw(uint16_t port);
 
-    void __attribute__((cdecl)) outl(uint16_t port, uint32_t value);
-    uint32_t __attribute__((cdecl)) inl(uint16_t port);
+    void outl(uint16_t port, uint32_t value);
+    uint32_t inl(uint16_t port);
 
-    void __attribute__((cdecl)) fastA20Reboot();
+    void fastA20Reboot();
 
 #ifdef __cplusplus
 }
