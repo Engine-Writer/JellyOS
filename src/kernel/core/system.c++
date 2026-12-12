@@ -1,5 +1,5 @@
 #include "kstl/string_view.hpp"
-#include <bios/boot.h++>
+#include <boot/boot.h++>
 #include <core/hal.h++>
 #include <core/system.h++>
 #include <drivers/api.h++>
@@ -9,12 +9,12 @@
 #include <utilities/types.h++>
 
 // TODO: Remove this once memory allocator is finished
-static uint8_t bump_alloc_buf[4096] = {};
-static uint32_t bump_alloc_ptr = 0;
+static u8 bump_alloc_buf[4096] = {};
+static size_t bump_alloc_ptr = 0;
 
 namespace Jelly::Kernel::System
 {
-int initialize([[maybe_unused]] ZeroPage32 *args)
+int initialize([[maybe_unused]] Jelly::Boot::ZeroPage *args)
 {
     Jelly::Drivers::initialize_some(Drivers::DriverInitOrder::Urgent);
 
@@ -22,7 +22,7 @@ int initialize([[maybe_unused]] ZeroPage32 *args)
     // Jelly::Drivers::initialize_some(Drivers::DriverInitOrder::AfterMem);
     kstd::rt_init kstl_init_data;
     kstl_init_data.allocator_info.alloc = [](size_t sz) -> void * {
-        uint8_t *mem = bump_alloc_buf + bump_alloc_ptr;
+        u8 *mem = bump_alloc_buf + bump_alloc_ptr;
         bump_alloc_ptr += sz;
         if (bump_alloc_ptr > 4096)
         {
