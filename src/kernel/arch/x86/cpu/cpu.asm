@@ -15,7 +15,6 @@ get_property_x86:
     rdmsr
     ret
 
-; FIXME: FIX THIS CODE CAUSING TRICK EXPLOSION
 global cpuid_x86
 cpuid_x86:
     push ebx
@@ -47,7 +46,7 @@ cpuid_leaf1_x86:
     ret
 
 global initialize_x86
-initialize_x86: ; ([HAL::InitArgs <-- [esp + sizeof]])
+initialize_x86:
     pushad
     call initialize_x87
     popad
