@@ -51,7 +51,7 @@ int initialize([[maybe_unused]] Jelly::Boot::ZeroPage *args)
     Drivers::Terminal::puts("Hello, World!\n");
 
     if (!kstd_init)
-        Drivers::Terminal::puts("KSTD failed btw\n");
+        panic("KSTL Failed to initialise"); // btw i have a new terminal font. 
     else
         Drivers::Terminal::puts("KSTD succeeded yaey\n");
 
@@ -67,10 +67,13 @@ void panic(const char *reason = "no reason given")
     Drivers::Terminal::puts("Panic message recieved: ");
     Drivers::Terminal::puts(reason);
     Drivers::Terminal::puts("\n\n\n Restart your PC.");
+    /*
 L0:
     asm volatile("cli");
     asm volatile("hlt");
     goto L0;
+    */ // comment in case 
+    for(;;); // guys?  
 }
 
 } // namespace Jelly::Kernel::System
